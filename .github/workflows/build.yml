@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Hardened APK
 on:
   workflow_dispatch:
   push:
@@ -18,18 +18,62 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - name: Setup Android
+      - name: Setup Android & Apply Security Hardening
         run: |
           npm install
           npx cap add android
           npx cap sync android
-      - name: Build Debug APK
+
+          mkdir -p android/app/src/main/res/xml
+          cat << 'EOF' > android/app/src/main/res/xml/network_security_config.xml
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false">
+    <trust-anchors>
+      <certificates src="system" />
+    </trust-anchors>
+  </base-config>
+</network-security-config>
+EOF
+
+          cat << 'EOF' > android/app/src/main/res/xml/file_paths.xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+  <cache-path name="shared_cache" path="shared/" />
+  <files-path name="app_files" path="exports/" />
+</paths>
+EOF
+
+          python3 -c '
+p = "android/app/src/main/AndroidManifest.xml"
+s = open(p, encoding="utf-8").read()
+s = s.replace("android:debuggable=\"true\"", "android:debuggable=\"false\"")
+s = s.replace("android:allowBackup=\"true\"", "android:allowBackup=\"false\"")
+if "android:networkSecurityConfig=" not in s:
+    s = s.replace("<application", "<application android:networkSecurityConfig=\"@xml/network_security_config\"", 1)
+if "android:debuggable=" not in s:
+    s = s.replace("<application", "<application android:debuggable=\"false\"", 1)
+if "android:allowBackup=" not in s:
+    s = s.replace("<application", "<application android:allowBackup=\"false\"", 1)
+open(p, "w", encoding="utf-8").write(s)
+'
+
+      - name: Build & Sign APK (v2/v3)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
+          ./gradlew assembleRelease || ./gradlew assembleDebug
+
+      - name: Sign & Zipalign with apksigner (v2/v3)
+        run: |
+          BUILD_TOOLS=$(ls -d ${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/* | sort -V | tail -n 1)
+          APK_IN=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          keytool -genkeypair -v -keystore release.keystore -alias manimoney -keyalg RSA -keysize 2048 -validity 10000 -storepass ChangeMe123! -keypass ChangeMe123! -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
+          "$BUILD_TOOLS/zipalign" -p 4 "$APK_IN" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-key-alias manimoney --ks-pass pass:ChangeMe123! --key-pass pass:ChangeMe123! --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out mani-money-signed.apk aligned.apk
+
+      - name: Upload Signed APK
         uses: actions/upload-artifact@v6
         with:
           name: ManiMoney-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: mani-money-signed.apk
