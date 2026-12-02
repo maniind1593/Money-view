@@ -5,29 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mani Money</title>
 <style>
-:root{--ink:#12263A;--paper:#F2F5F3;--card:#fff;--brass:#D99A1E;--jade:#1F7A5C;--rose:#B3382C;--mu:#5C6B76;--ln:#DCE3E0}
+:root{--ink:#12263A;--hero:#12263A;--paper:#F2F5F3;--card:#fff;--brass:#D99A1E;--jade:#1F7A5C;--rose:#B3382C;--mu:#5C6B76;--ln:#DCE3E0;--chip-bg:#fff;--qchip-bg:#FFFBF2}
+body.dark{--ink:#F1F5F9;--hero:#0B1622;--paper:#0F172A;--card:#1E293B;--brass:#EAB308;--jade:#22C55E;--rose:#F87171;--mu:#94A3B8;--ln:#334155;--chip-bg:#0F172A;--qchip-bg:#1E293B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Noto Sans Tamil",system-ui,sans-serif;padding-bottom:82px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Noto Sans Tamil",system-ui,sans-serif;padding-bottom:82px;transition:background .2s,color .2s}
 [hidden]{display:none!important}
-.hero{background:var(--ink);color:#fff;padding:16px 16px 14px;border-bottom:4px solid var(--brass)}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hero .nav button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;min-width:38px;height:36px;padding:0 10px;font-size:16px;font-weight:700;cursor:pointer}
+.hero{background:var(--hero);color:#fff;padding:16px 16px 14px;border-bottom:4px solid var(--brass)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hero .nav button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;min-width:36px;height:36px;padding:0 10px;font-size:16px;font-weight:700;cursor:pointer}
 .big{font-size:34px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:6px}
 .sub{color:#B9C6CF;font-size:13px}.mu{color:var(--mu);font-size:13px}
 .card{background:var(--card);margin:12px;padding:12px;border-radius:14px;border:1px solid var(--ln)}
 .row{display:flex;gap:8px}
-input,select,textarea{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;font:inherit;color:var(--ink);background:#fff}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;font:inherit;color:var(--ink);background:var(--chip-bg)}
 input[type=checkbox]{width:auto}
-.seg,.ic{border:1px solid var(--ln);background:#fff;border-radius:10px;font:inherit;padding:0 14px;min-width:54px;font-weight:600;cursor:pointer}
+.seg,.ic{border:1px solid var(--ln);background:var(--chip-bg);color:var(--ink);border-radius:10px;font:inherit;padding:0 14px;min-width:54px;font-weight:600;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.chip{border:1px solid var(--ln);background:#fff;border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
-.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.qchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
-.qchip{white-space:nowrap;border:1px dashed var(--brass);background:#FFFBF2;border-radius:16px;padding:5px 10px;font-size:12px;color:var(--ink);cursor:pointer}
-.primary{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--brass);color:#12263A;font:inherit;font-weight:700;cursor:pointer}
-.dark{background:var(--ink);color:#fff}
-.jade{background:var(--jade);color:#fff}
-.item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 12px 8px;background:#fff;border:1px solid var(--ln);border-radius:12px}
+.chip{border:1px solid var(--ln);background:var(--chip-bg);border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--brass);color:#12263A;border-color:var(--brass);font-weight:700}
+.qchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;align-items:center}
+.qchip{white-space:nowrap;border:1px dashed var(--brass);background:var(--qchip-bg);border-radius:16px;padding:5px 10px;font-size:12px;color:var(--ink);cursor:pointer}
+.qadd{white-space:nowrap;border:1px solid var(--ln);background:var(--paper);border-radius:16px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.primary{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--brass);color:#12263A;font:inherit;font-weight:700;text-decoration:none;display:inline-block;text-align:center;cursor:pointer}
+.dark-btn{background:#334155;color:#fff}
+.jade{background:var(--jade);color:#0B1622}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 12px 8px;background:var(--card);border:1px solid var(--ln);border-radius:12px}
 .item.inc{border-left:4px solid var(--jade)}
 .item .t{flex:1}.item b{font-variant-numeric:tabular-nums}
 .act{display:flex;gap:4px}
@@ -41,18 +43,26 @@ input[type=checkbox]{width:auto}
 .stat{background:rgba(255,255,255,.1);padding:6px;border-radius:8px;font-size:12px}
 .stat b{display:block;font-size:14px;margin-top:2px}
 label.f{font-size:12px;color:var(--mu);display:block}
-.tb{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--ln);z-index:10}
+.tb{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--ln);z-index:10}
 .tb button{flex:1;border:0;background:none;padding:9px 0 11px;font:inherit;font-size:12px;color:var(--mu);cursor:pointer}
 .tb button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--brass)}
 .tb i{display:block;font-style:normal;font-size:18px}
 .pill-sw{display:flex;background:var(--paper);border-radius:10px;padding:3px;margin-bottom:10px}
 .pill-sw button{flex:1;border:0;background:none;padding:7px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--mu);cursor:pointer}
-.pill-sw button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.pill-sw button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;margin-left:6px}
+.gr-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.gr-row:last-child{border-bottom:0}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:flex-end}
+.sheet{width:100%;max-height:86vh;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px;border-top:4px solid var(--brass)}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);gap:10px}
+.upd-box{background:var(--paper);border:1px solid var(--brass);border-radius:12px;padding:12px;margin-top:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--jade);margin-left:4px}
 
-/* Custom In-App Toast & Confirm Modal (replaces native alert/confirm) */
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:24px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);z-index:100;max-width:90vw;text-align:center;border:1px solid var(--brass)}
-.modal-bg{position:fixed;inset:0;background:rgba(18,38,58,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
-.modal{background:#fff;border-radius:16px;padding:18px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+/* Custom Toast & Confirm Modal (avoids alert/confirm) */
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--hero);color:#fff;padding:10px 16px;border-radius:24px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:100;max-width:90vw;text-align:center;border:1px solid var(--brass)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal{background:var(--card);border-radius:16px;padding:18px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3);border:1px solid var(--ln)}
 .modal b{font-size:16px;display:block;margin-bottom:6px}
 </style>
 </head>
@@ -67,7 +77,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
     <b id="cmTitle">Confirm</b>
     <div id="cmMsg" class="mu" style="margin-bottom:14px"></div>
     <div class="g2">
-      <button id="cmNo" class="primary" style="background:var(--paper);margin-top:0">Cancel</button>
+      <button id="cmNo" class="primary" style="background:var(--paper);color:var(--ink);margin-top:0">Cancel</button>
       <button id="cmYes" class="primary" style="background:var(--rose);color:#fff;margin-top:0">Delete</button>
     </div>
   </div>
@@ -80,7 +90,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
       <button id="pd">&lsaquo;</button>
       <b id="dlab"></b>
       <div style="display:flex;gap:6px">
-        <button id="uilang">தமிழ்</button>
+        <button id="gearBtn" title="Settings">⚙<span id="updDot" class="dot" hidden></span></button>
         <button id="nd">&rsaquo;</button>
       </div>
     </div>
@@ -105,7 +115,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
     <input id="note" placeholder="Note (optional)">
     <div class="row">
       <button class="primary" id="add" data-i18n="addBtn">Add expense</button>
-      <button class="primary dark" id="cancelEdit" hidden style="width:auto;padding:12px 16px">✕</button>
+      <button class="primary dark-btn" id="cancelEdit" hidden style="width:auto;padding:12px 16px">✕</button>
     </div>
   </div>
   <div id="list"></div>
@@ -124,6 +134,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
     </div>
   </div>
   <div class="card">
+    <div id="mcmp" class="mu" style="margin-bottom:8px"></div>
     <label class="f"><span data-i18n="monBud">Monthly budget ₹</span><input id="bud" type="number" inputmode="numeric"></label>
     <div class="bar"><i id="bbar"></i></div>
     <div class="mu" id="bnote"></div>
@@ -155,12 +166,28 @@ label.f{font-size:12px;color:var(--mu);display:block}
     <label class="f"><span data-i18n="loanTenure">Loan tenure (Months)</span><input id="pten" type="number" inputmode="numeric"></label>
   </div>
   <div class="card" id="emiBox"></div>
+  <div class="card">
+    <b data-i18n="recTitle">Monthly Recurring Bills / Commitments</b>
+    <div class="g2" style="margin-top:8px">
+      <input id="rname" placeholder="Name (e.g. Room Rent)">
+      <input id="ramt" type="number" inputmode="decimal" placeholder="Amount ₹">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="rday" type="number" min="1" max="31" placeholder="Day (1-31)" style="max-width:120px">
+      <button class="primary dark-btn" id="radd" style="margin-top:0" data-i18n="addRec">Add recurring</button>
+    </div>
+    <div id="rlist" style="margin-top:10px"></div>
+  </div>
   <div id="plist"></div>
 </section>
 
-<!-- SAR/INR & SETTINGS TAB -->
+<!-- SAR/INR & GOLD TAB -->
 <section id="t-fx" class="pg" hidden>
-  <div class="hero"><b>SAR and INR</b><div class="big" id="fxv"></div><div class="sub" id="fxs">Planning rate. Tap Check live rate to update it.</div></div>
+  <div class="hero">
+    <b>SAR and INR</b>
+    <div class="big" id="fxv"></div>
+    <div class="sub" id="fxs">Live & planning rate. Tap Check live rate to refresh. <span class="badge">v1.5</span></div>
+  </div>
   <div class="card">
     <label class="f">&#8377; per 1 SAR<input id="fx" type="number" step="0.01" inputmode="decimal"></label>
     <button class="primary" id="live" data-i18n="chkRate">Check live rate</button>
@@ -169,6 +196,30 @@ label.f{font-size:12px;color:var(--mu);display:block}
       <label class="f">INR &#8377;<input id="cinr" type="number" step="0.01" inputmode="decimal"></label>
     </div>
   </div>
+
+  <div class="card">
+    <div class="nav">
+      <b data-i18n="goldTitle">Live Gold Rate (Per Gram)</b>
+      <span class="mu" id="goldMeta">02 Dec 2026</span>
+    </div>
+    <div id="goldRates" style="margin-top:6px"></div>
+    <div class="g2" style="margin-top:10px">
+      <label class="f"><span data-i18n="goldGrams">Grams</span><input id="ggrams" type="number" step="0.1" inputmode="decimal" value="8"></label>
+      <label class="f"><span data-i18n="goldKarat">Karat</span>
+        <select id="gkarat">
+          <option value="24">24K</option>
+          <option value="22" selected>22K</option>
+          <option value="18">18K</option>
+        </select>
+      </label>
+    </div>
+    <div class="mu" id="gcalc" style="margin-top:8px;font-weight:600;color:var(--ink)"></div>
+    <div class="g2" style="margin-top:8px">
+      <label class="f">24K SAR/g<input id="g24sar" type="number" step="0.01" inputmode="decimal"></label>
+      <label class="f">24K INR/g<input id="g24inr" type="number" step="1" inputmode="decimal"></label>
+    </div>
+  </div>
+
   <div class="card">
     <b data-i18n="remVoice">Reminder and voice</b>
     <label class="f" style="margin:10px 0"><input type="checkbox" id="rem"> <span data-i18n="remTxt">Remind me on the 18th at 7 pm every month</span></label>
@@ -183,9 +234,54 @@ label.f{font-size:12px;color:var(--mu);display:block}
       <button class="primary jade" id="csv">Download CSV</button>
     </div>
     <textarea id="impt" rows="3" placeholder="Paste backup text here" style="margin-top:8px"></textarea>
-    <button class="primary dark" id="imp" data-i18n="restoreBtn">Restore from text</button>
+    <button class="primary dark-btn" id="imp" data-i18n="restoreBtn">Restore from text</button>
   </div>
 </section>
+
+<!-- SETTINGS GEAR MODAL (NO URL INPUT FOR USER) -->
+<div id="setSheet" class="sheet-bg" hidden>
+  <div class="sheet">
+    <div class="nav">
+      <b style="font-size:17px" data-i18n="setTitle">Settings</b>
+      <button class="chip" id="closeSet">✕</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <b data-i18n="themeTitle">Dark Mode</b>
+        <div class="mu" data-i18n="themeSub">Switch between Light and Dark theme</div>
+      </div>
+      <button class="chip" id="setThemeBtn">🌙 Dark</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <b data-i18n="uiLangTitle">App Language</b>
+        <div class="mu" data-i18n="uiLangSub">Choose English or Tamil interface</div>
+      </div>
+      <button class="chip" id="setLangBtn">தமிழ்</button>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="nav">
+        <b data-i18n="updTitle">App Update</b>
+        <span class="mu">v1.5.0</span>
+      </div>
+      <div class="mu" style="margin-top:4px" data-i18n="updSub">Checks GitHub release directly and lets you download & install.</div>
+
+      <button class="primary dark-btn" id="chkUpdBtn" data-i18n="chkUpd">Check for updates</button>
+      <div id="updStatus" class="mu" style="margin-top:8px"></div>
+      <div id="updBox" class="upd-box" hidden>
+        <b id="updVer"></b>
+        <div id="updNotes" class="mu" style="margin:4px 0 8px"></div>
+        <div class="g2">
+          <a id="updDlLink" class="primary jade" href="#" target="_blank" rel="noopener">Download APK</a>
+          <button class="primary" id="updInstallBtn" style="margin-top:10px">Install</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- BOTTOM TAB BAR -->
 <nav class="tb">
@@ -197,8 +293,10 @@ label.f{font-size:12px;color:var(--mu);display:block}
 
 <script>
 const $=id=>document.getElementById(id);
+const APP_VER='1.5.0';
+// Configure your GitHub repository owner/repo here; backend checks GitHub Releases API directly
+const GITHUB_REPO='YOUR_GITHUB_USER/mani-money';
 
-// Non-blocking custom toast & confirmation dialog
 let toastTimer=null;
 function showToast(msg){
   const el=$('toast');
@@ -229,23 +327,30 @@ const CATS=[
   ['sal','💰','Salary/Inc','சம்பளம்'],
   ['other','🧾','Other','மற்றவை']
 ];
-const QUICK=[
+
+const DEFAULT_QUICK=[
   {a:15,u:'INR',c:'tea',n:'Tea'},
   {a:100,u:'INR',c:'food',n:'Lunch'},
   {a:500,u:'INR',c:'fuel',n:'Petrol'},
   {a:10,u:'SAR',c:'food',n:'Meal'},
   {a:2,u:'SAR',c:'tea',n:'Karak Chai'}
 ];
+
 const I18N={
-  en:{expense:'Expense (-)',income:'Income (+)',addBtn:'Add expense',addInc:'Add income',updBtn:'Update entry',incLbl:'Income',expLbl:'Expense',balLbl:'Balance',monBud:'Monthly budget ₹',byCat:'By category',last7:'Last 7 days',searchTitle:'Search entries this month',planTitle:'SIP and SBI loan plan',monSip:'Monthly SIP ₹',loanAmt:'Loan amount ₹',expRet:'Expected return % a year',loanTenure:'Loan tenure (Months)',chkRate:'Check live rate',remVoice:'Reminder and voice',remTxt:'Remind me on the 18th at 7 pm every month',vLang:'Voice language',readAloud:"Read today's total aloud",backupTitle:'Backup & Export',backupSub:'Share a copy of your data, download Excel CSV, or paste text to restore.',shareBk:'Share backup',restoreBtn:'Restore from text',navToday:'Today',navMon:'Month',navPlan:'Plan'},
-  ta:{expense:'செலவு (-)',income:'வரவு (+)',addBtn:'செலவு சேர்',addInc:'வரவு சேர்',updBtn:'மாற்றுக',incLbl:'வரவு',expLbl:'செலவு',balLbl:'மீதம்',monBud:'மாத பட்ஜெட் ₹',byCat:'வகை வாரியாக',last7:'கடந்த 7 நாட்கள்',searchTitle:'இந்த மாத பதிவுகளைத் தேடு',planTitle:'SIP & SBI கடன் திட்டம்',monSip:'மாத SIP ₹',loanAmt:'கடன் தொகை ₹',expRet:'எதிர்பார்க்கும் வட்டி %',loanTenure:'கடன் காலம் (மாதங்கள்)',chkRate:'நேரடி மதிப்பு பார்',remVoice:'நினைவூட்டல் & குரல்',remTxt:'மாதம் 18-ம் தேதி இரவு 7 மணிக்கு நினைவூட்டு',vLang:'குரல் மொழி',readAloud:'இன்றைய மொத்தத்தை வாசி',backupTitle:'பேக்கப் & எக்செல்',backupSub:'தரவை பகிரவும், CSV பதிவிறக்கவும் அல்லது மீட்டெடுக்கவும்.',shareBk:'பேக்கப் பகிர்',restoreBtn:'மீட்டெடு',navToday:'இன்று',navMon:'மாதம்',navPlan:'திட்டம்'}
+  en:{expense:'Expense (-)',income:'Income (+)',addBtn:'Add expense',addInc:'Add income',updBtn:'Update entry',incLbl:'Income',expLbl:'Expense',balLbl:'Balance',monBud:'Monthly budget ₹',byCat:'By category',last7:'Last 7 days',searchTitle:'Search entries this month',planTitle:'SIP and SBI loan plan',monSip:'Monthly SIP ₹',loanAmt:'Loan amount ₹',expRet:'Expected return % a year',loanTenure:'Loan tenure (Months)',recTitle:'Monthly Recurring Bills / Commitments',addRec:'Add recurring',chkRate:'Check live rate',goldTitle:'Live Gold Rate (Per Gram)',goldGrams:'Grams',goldKarat:'Karat',setTitle:'Settings',themeTitle:'Dark Mode',themeSub:'Switch between Light and Dark theme',uiLangTitle:'App Language',uiLangSub:'Choose English or Tamil interface',updTitle:'App Update',updSub:'Checks GitHub release directly and lets you download & install.',chkUpd:'Check for updates',remVoice:'Reminder and voice',remTxt:'Remind me on the 18th at 7 pm every month',vLang:'Voice language',readAloud:"Read today's total aloud",backupTitle:'Backup & Export',backupSub:'Share a copy of your data, download Excel CSV, or paste text to restore.',shareBk:'Share backup',restoreBtn:'Restore from text',navToday:'Today',navMon:'Month',navPlan:'Plan'},
+  ta:{expense:'செலவு (-)',income:'வரவு (+)',addBtn:'செலவு சேர்',addInc:'வரவு சேர்',updBtn:'மாற்றுக',incLbl:'வரவு',expLbl:'செலவு',balLbl:'மீதம்',monBud:'மாத பட்ஜெட் ₹',byCat:'வகை வாரியாக',last7:'கடந்த 7 நாட்கள்',searchTitle:'இந்த மாத பதிவுகளைத் தேடு',planTitle:'SIP & SBI கடன் திட்டம்',monSip:'மாத SIP ₹',loanAmt:'கடன் தொகை ₹',expRet:'எதிர்பார்க்கும் வட்டி %',loanTenure:'கடன் காலம் (மாதங்கள்)',recTitle:'மாதாந்திர தொடர் செலவுகள் / பில்கள்',addRec:'தொடர் செலவு சேர்',chkRate:'நேரடி மதிப்பு பார்',goldTitle:'நேரடி தங்க விலை (1 கிராம்)',goldGrams:'கிராம்',goldKarat:'கேரட்',setTitle:'அமைப்புகள்',themeTitle:'டார்க் மோட்',themeSub:'Light மற்றும் Dark தீம் மாற்றவும்',uiLangTitle:'செயலி மொழி',uiLangSub:'English அல்லது Tamil மொழி தேர்வு',updTitle:'ஆப் அப்டேட்',updSub:'GitHub release-ல் புதிய APK உள்ளதா என நேரடியாக சரிபார்க்கும்.',chkUpd:'அப்டேட் இருக்கா பார்',remVoice:'நினைவூட்டல் & குரல்',remTxt:'மாதம் 18-ம் தேதி இரவு 7 மணிக்கு நினைவூட்டு',vLang:'குரல் மொழி',readAloud:'இன்றைய மொத்தத்தை வாசி',backupTitle:'பேக்கப் & எக்செல்',backupSub:'தரவை பகிரவும், CSV பதிவிறக்கவும் அல்லது மீட்டெடுக்கவும்.',shareBk:'பேக்கப் பகிர்',restoreBtn:'மீட்டெடு',navToday:'இன்று',navMon:'மாதம்',navPlan:'திட்டம்'}
 };
+
 const KW={tea:/tea|chai|coffee|டீ|தேநீர்|காபி/i,fuel:/petrol|fuel|diesel|பெட்ரோல்|டீசல்/i,move:/\bbus\b|auto|taxi|metro|train|travel|ticket|பஸ்|ஆட்டோ|டிக்கெட்/i,shop:/grocer|vegetable|milk|மளிகை|காய்கறி|பால்|அரிசி/i,bill:/bill|recharge|rent|electric|water|wifi|பில்|ரீசார்ஜ்|வாடகை/i,care:/medic|doctor|hospital|pharmacy|மருந்து|மருத்துவ/i,buy:/dress|shirt|shoe|shopping|துணி|ஆடை/i,sal:/salary|bonus|income|சம்பளம்|வரவு/i,food:/food|meal|lunch|dinner|breakfast|biryani|tiffin|hotel|சாப்பாடு|உணவு|பிரியாணி|டிபன்|ஹோட்டல்/i};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
 let S={};try{S=JSON.parse(localStorage.getItem('mm')||'{}')}catch(e){}
-S.e=S.e||[];S.fx=S.fx>0?S.fx:24.86;S.bud=S.bud||0;S.lang=S.lang||'ta-IN';S.ui=S.ui||'en';
+S.e=S.e||[];S.fx=S.fx>0?S.fx:24.69;S.bud=S.bud||0;S.lang=S.lang||'ta-IN';S.ui=S.ui||'en';
+S.dark=!!S.dark;
+S.quick=Array.isArray(S.quick)&&S.quick.length?S.quick:DEFAULT_QUICK.slice();
+S.rec=Array.isArray(S.rec)?S.rec:[];
 S.p=S.p||{sip:5500,tgt:88000,r:12,ten:12,m:{}};if(!S.p.ten)S.p.ten=12;
+S.gold=S.gold||{g24sar:435.57,g24inr:12535,upd:'02 Dec 2026'};
 const save=()=>{try{localStorage.setItem('mm',JSON.stringify(S))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -255,14 +360,26 @@ const sum=a=>a.reduce((s,x)=>s+x.a,0);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cname=c=>S.ui==='ta'?c[3]:c[2];
 
-let day=new Date(),mon=new Date(),cur='INR',cat='food',etype='exp',editId=null;mon.setDate(1);
+let day=new Date(),mon=new Date(),cur='INR',cat='food',etype='exp',editId=null,latestApk=null;mon.setDate(1);
+
+function cmpVer(a,b){
+  const pa=String(a||'0').replace(/^v/i,'').split('.').map(Number);
+  const pb=String(b||'0').replace(/^v/i,'').split('.').map(Number);
+  for(let i=0;i<3;i++){const x=pa[i]||0,y=pb[i]||0;if(x>y)return 1;if(x<y)return -1;}
+  return 0;
+}
+
+function applyTheme(){
+  document.body.classList.toggle('dark',S.dark);
+  $('setThemeBtn').textContent=S.dark?'☀️ Light':'🌙 Dark';
+}
 
 function applyI18n(){
   const d=I18N[S.ui]||I18N.en;
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.dataset.i18n;if(d[k])el.textContent=d[k];
   });
-  $('uilang').textContent=S.ui==='en'?'தமிழ்':'EN';
+  $('setLangBtn').textContent=S.ui==='en'?'தமிழ்':'EN';
   updateAddBtn();
 }
 function updateAddBtn(){
@@ -279,18 +396,22 @@ function today(){
   $('dtot').textContent=inr(t);
   $('dsar').textContent=sar(t)+' at ₹'+S.fx+' per SAR'+(ti>0?' • +'+inr(ti)+' inc':'');
 
-  $('qchips').innerHTML=QUICK.map((q,i)=>`<button class="qchip" data-q="${i}">+${q.u==='SAR'?'SAR ':'₹'}${q.a} ${q.n}</button>`).join('');
+  $('qchips').innerHTML=S.quick.map((q,i)=>`<button class="qchip" data-q="${i}">+${q.u==='SAR'?'SAR ':'₹'}${q.a} ${esc(q.n)}</button>`).join('')+`<button class="qadd" id="saveQuick">+ Preset</button>`;
   $('chips').innerHTML=CATS.filter(c=>etype==='inc'?c[0]==='sal'||c[0]==='other':c[0]!=='sal').map(c=>`<button class="chip${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]} ${cname(c)}</button>`).join('');
 
   $('list').innerHTML=L.length?L.slice().reverse().map(x=>{
     const c=CATS.find(y=>y[0]===x.c)||CATS[9];
     const isInc=x.t==='inc';
-    return `<div class="item${isInc?' inc':''}"><span>${c[1]}</span><div class="t"><b style="color:${isInc?'var(--jade)':'var(--ink)'}">${isInc?'+':''}${inr(x.a)}</b>${x.u==='SAR'?' <span class="mu">(SAR '+x.o+')</span>':''}<br><span class="mu">${cname(c)}${x.n?': '+esc(x.n):''}</span></div><div class="act"><button class="ed" data-ed="${x.id}" title="Edit">✎</button><button class="x" data-del="${x.id}" title="Delete">✕</button></div></div>`;
+    return `<div class="item${isInc?' inc':''}"><span>${c[1]}</span><div class="t"><b style="color:${isInc?'var(--jade)':'var(--ink)'}">${isInc?'+':''}${inr(x.a)}</b>${x.u==='SAR'?' <span class="mu">(SAR '+x.o+')</span>':''}<br><span class="mu">${cname(c)}${x.n?': '+esc(x.n):''}</span></div><div class="act"><button class="ed" data-ed="${x.id}">✎</button><button class="x" data-del="${x.id}">✕</button></div></div>`;
   }).join(''):`<div class="card mu">${S.ui==='ta'?'இந்த நாளில் பதிவுகள் இல்லை. மேலே சேர்க்கவும்.':'No entries on this day. Add the first one above.'}</div>`;
 }
 
 function month(){
   const p=mon.getFullYear()+'-'+pad(mon.getMonth()+1),L=S.e.filter(x=>x.d.startsWith(p));
+  const prevD=new Date(mon.getFullYear(),mon.getMonth()-1,1);
+  const pp=prevD.getFullYear()+'-'+pad(prevD.getMonth()+1);
+  const prevExp=sum(S.e.filter(x=>x.d.startsWith(pp)&&x.t!=='inc'));
+
   const expL=L.filter(x=>x.t!=='inc'),incL=L.filter(x=>x.t==='inc');
   const t=sum(expL),ti=sum(incL),bal=ti-t;
   $('mlab').textContent=MN[mon.getMonth()]+' '+mon.getFullYear();
@@ -298,6 +419,9 @@ function month(){
   $('minc').textContent=inr(ti);$('mexp').textContent=inr(t);
   $('mbal').textContent=(bal>=0?'':'-')+inr(Math.abs(bal));
   $('mbal').style.color=bal>=0?'#8CE99A':'#FFA8A8';
+
+  const diff=t-prevExp;
+  $('mcmp').textContent=prevExp>0?(diff<=0?`vs ${MN[prevD.getMonth()]}: ${inr(Math.abs(diff))} less spent`:`vs ${MN[prevD.getMonth()]}: ${inr(diff)} more spent`):'';
 
   $('bud').value=S.bud||'';
   $('bbar').style.width=(S.bud>0?Math.min(100,t/S.bud*100):0)+'%';
@@ -341,6 +465,8 @@ function plan(){
   const emi=P>0?(P*lr*Math.pow(1+lr,tm))/(Math.pow(1+lr,tm)-1):0;
   $('emiBox').innerHTML=`<b>SBI Loan EMI Estimator (@ 10.5% p.a.)</b><div class="g2" style="margin-top:6px"><div><span class="mu">Monthly EMI</span><br><b>${inr(emi)}</b> <span class="mu">(${sar(emi)})</span></div><div><span class="mu">Total Payable (${tm}m)</span><br><b>${inr(emi*tm)}</b></div></div>`;
 
+  $('rlist').innerHTML=S.rec.length?S.rec.map((r,idx)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13px"><div><b>${esc(r.name)}</b> <span class="mu">(Day ${r.day})</span><br><b>${inr(r.amt)}</b></div><div style="display:flex;gap:6px"><button class="chip" data-rpost="${idx}">+ Log</button><button class="x" data-rdel="${idx}">✕</button></div></div>`).join(''):'<div class="mu">No recurring bills added yet.</div>';
+
   let h='';
   for(let i=0;i<Math.min(n,48);i++){
     const k=pk(i),m=M[k]||{},rate=+m.r||S.fx;
@@ -349,25 +475,160 @@ function plan(){
   $('plist').innerHTML=h;
 }
 
+function goldView(){
+  const g24s=+(S.gold.g24sar||435.57);
+  const g24i=+(S.gold.g24inr||12535);
+  const mults={24:1,22:22/24,18:18/24};
+  $('g24sar').value=g24s;$('g24inr').value=g24i;
+  $('goldMeta').textContent=S.gold.upd||'02 Dec 2026';
+
+  $('goldRates').innerHTML=[24,22,18].map(k=>{
+    const sRate=(g24s*mults[k]).toFixed(2);
+    const iRate=Math.round(g24i*mults[k]);
+    return `<div class="gr-row"><b>${k}K / 1g</b><span>SAR ${sRate}</span><b>${inr(iRate)}</b></div>`;
+  }).join('');
+
+  const gm=Math.max(0,parseFloat($('ggrams').value)||0);
+  const kr=+$('gkarat').value||22;
+  const sTot=(g24s*mults[kr]*gm).toFixed(2);
+  const iTot=Math.round(g24i*mults[kr]*gm);
+  $('gcalc').textContent=`${gm}g (${kr}K) ≈ SAR ${sTot}  |  ${inr(iTot)}`;
+}
+
+async function fetchLiveSarRate(){
+  $('fxs').textContent='Checking live SAR rate...';
+  if(window.Android&&typeof Android.fetchRate==='function'){
+    try{Android.fetchRate();return;}catch(e){}
+  }
+  const endpoints=[
+    async()=>{
+      const r=await fetch('https://open.er-api.com/v6/latest/SAR');
+      if(!r.ok)throw new Error('er-api');
+      const d=await r.json();
+      return d&&d.rates&&d.rates.INR?{rate:d.rates.INR,src:'open.er-api.com'}:null;
+    },
+    async()=>{
+      const r=await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/sar.json');
+      if(!r.ok)throw new Error('fawaz-cdn');
+      const d=await r.json();
+      return d&&d.sar&&d.sar.inr?{rate:d.sar.inr,src:'currency-api'}:null;
+    }
+  ];
+  for(const fn of endpoints){
+    try{
+      const out=await fn();
+      if(out&&out.rate>0){
+        window.onRate(out.rate,out.src);
+        return;
+      }
+    }catch(_){}
+  }
+  $('fxs').innerHTML='Live API unavailable right now. Enter rate manually above (~24.69) <span class="badge">v1.5</span>';
+}
+
 function fxr(){
   $('fxv').textContent='₹'+S.fx+' per SAR';$('fx').value=S.fx;
   $('csar').value='100';$('cinr').value=(100*S.fx).toFixed(2);
-  if(S.fxs)$('fxs').textContent='Mid-market rate from '+S.fxs+', checked '+S.fxd+'.';
+  if(S.fxs)$('fxs').innerHTML='Live rate from '+esc(S.fxs)+', checked '+esc(S.fxd||'')+' <span class="badge">v1.5</span>';
+  goldView();
 }
-const all=()=>{applyI18n();today();month();plan();fxr()};
 
-// Event Listeners
-$('uilang').onclick=()=>{S.ui=S.ui==='en'?'ta':'en';save();all()};
+function showUpdateAvailable(info){
+  latestApk=info;
+  $('updDot').hidden=false;
+  $('updBox').hidden=false;
+  $('updVer').textContent='New version available: v'+info.version+' (Current: v'+APP_VER+')';
+  $('updNotes').textContent=info.notes||'New release available on GitHub.';
+  $('updDlLink').href=info.apkUrl||('https://github.com/'+GITHUB_REPO+'/releases');
+  $('updStatus').textContent='Update ready to download & install.';
+}
+
+async function checkForUpdate(){
+  $('updBox').hidden=true;$('updDot').hidden=true;
+  if(!GITHUB_REPO||GITHUB_REPO.includes('YOUR_GITHUB_USER')){
+    $('updStatus').textContent='GitHub repo not configured yet. Current version: v'+APP_VER+'.';
+    return;
+  }
+  $('updStatus').textContent='Checking GitHub releases...';
+  try{
+    const res=await fetch('https://api.github.com/repos/'+GITHUB_REPO+'/releases/latest',{
+      headers:{Accept:'application/vnd.github+json'},
+      cache:'no-store'
+    });
+    if(res.status===404){
+      $('updStatus').textContent='No GitHub release published yet. Current: v'+APP_VER+'.';
+      return;
+    }
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const rel=await res.json();
+    const tagVer=String(rel.tag_name||'').replace(/^v/i,'').trim();
+    const apkAsset=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name));
+    const apkUrl=(apkAsset&&apkAsset.browser_download_url)||rel.html_url;
+    if(tagVer&&cmpVer(tagVer,APP_VER)>0){
+      showUpdateAvailable({version:tagVer,apkUrl,notes:rel.body||rel.name||''});
+    }else{
+      $('updStatus').textContent='You are on the latest version (v'+APP_VER+').';
+    }
+  }catch(e){
+    $('updStatus').textContent='Unable to reach GitHub right now. Check connection.';
+  }
+}
+
+const all=()=>{applyTheme();applyI18n();today();month();plan();fxr()};
+
+// Settings modal & controls
+$('gearBtn').onclick=()=>{$('setSheet').hidden=false};
+$('closeSet').onclick=()=>{$('setSheet').hidden=true};
+$('setSheet').onclick=e=>{if(e.target===$('setSheet'))$('setSheet').hidden=true};
+$('setThemeBtn').onclick=()=>{S.dark=!S.dark;save();applyTheme()};
+$('setLangBtn').onclick=()=>{S.ui=S.ui==='en'?'ta':'en';save();all()};
+$('chkUpdBtn').onclick=checkForUpdate;
+$('updInstallBtn').onclick=()=>{
+  if(!latestApk||!latestApk.apkUrl)return;
+  if(window.Android&&typeof Android.downloadAndInstall==='function'){
+    Android.downloadAndInstall(latestApk.apkUrl,'ManiMoney-v'+latestApk.version+'.apk');
+  }else{
+    window.open(latestApk.apkUrl,'_blank','noopener');
+  }
+};
+
+// App events
 $('type-exp').onclick=()=>{etype='exp';cat='food';$('type-exp').classList.add('on');$('type-inc').classList.remove('on');updateAddBtn();today()};
 $('type-inc').onclick=()=>{etype='inc';cat='sal';$('type-inc').classList.add('on');$('type-exp').classList.remove('on');updateAddBtn();today()};
 
 $('qchips').onclick=e=>{
+  if(e.target.id==='saveQuick'){
+    const v=parseFloat($('amt').value);
+    if(!(v>0)){showToast('Enter an amount first');$('amt').focus();return;}
+    const n=$('note').value.trim()||cname(CATS.find(c=>c[0]===cat)||CATS[9]);
+    S.quick.push({a:v,u:cur,c:cat,n});
+    if(S.quick.length>10)S.quick.shift();
+    save();today();showToast('Preset saved');return;
+  }
   const b=e.target.closest('[data-q]');if(!b)return;
-  const q=QUICK[+b.dataset.q];
+  const q=S.quick[+b.dataset.q];if(!q)return;
   etype='exp';$('type-exp').classList.add('on');$('type-inc').classList.remove('on');
   cur=q.u;$('cu').textContent=cur==='INR'?'₹':'SAR';
   cat=q.c;$('amt').value=q.a;$('note').value=q.n;
   updateAddBtn();today();
+};
+
+$('radd').onclick=()=>{
+  const name=$('rname').value.trim(),amt=parseFloat($('ramt').value),d=Math.min(31,Math.max(1,parseInt($('rday').value,10)||18));
+  if(!name||!(amt>0))return;
+  S.rec.push({name,amt,day:d});save();$('rname').value='';$('ramt').value='';$('rday').value='';plan();
+  showToast('Recurring bill added');
+};
+$('rlist').onclick=e=>{
+  const del=e.target.closest('[data-rdel]');
+  if(del){S.rec.splice(+del.dataset.rdel,1);save();plan();showToast('Removed');return;}
+  const post=e.target.closest('[data-rpost]');
+  if(post){
+    const r=S.rec[+post.dataset.rpost];if(!r)return;
+    S.e.push({id:Date.now(),d:ds(day),t:'exp',a:r.amt,o:r.amt,u:'INR',c:'bill',n:r.name});
+    save();today();month();
+    showToast('Logged '+inr(r.amt)+' for '+r.name);
+  }
 };
 
 $('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;today()}};
@@ -402,7 +663,7 @@ $('add').onclick=()=>{
     if(idx>-1)S.e[idx]=obj;
     editId=null;
     showToast(S.ui==='ta'?'புதுப்பிக்கப்பட்டது':'Entry updated');
-  } else {
+  }else{
     S.e.push(obj);
     showToast(S.ui==='ta'?'சேர்க்கப்பட்டது':'Entry added');
   }
@@ -426,8 +687,23 @@ $('plist').onchange=e=>{const t=e.target,k=t.dataset.k;if(!k)return;const m=S.p.
 $('fx').onchange=()=>{S.fx=+$('fx').value||S.fx;save();all()};
 $('csar').oninput=e=>{$('cinr').value=(e.target.value*S.fx).toFixed(2)};
 $('cinr').oninput=e=>{$('csar').value=(e.target.value/S.fx).toFixed(2)};
-$('live').onclick=()=>{if(!window.Android){$('fxs').textContent='Live check works inside the Android app.';showToast('Live check works inside the Android app');return}$('fxs').textContent='Checking...';Android.fetchRate()};
-window.onRate=(r,src)=>{if(r>0){S.fx=+r.toFixed(2);S.fxs=src;S.fxd=new Date().toLocaleString();save();all()}else $('fxs').textContent='Could not reach the rate service. Check your internet and try again.'};
+$('live').onclick=fetchLiveSarRate;
+window.onRate=(r,src)=>{
+  if(r>0){
+    S.fx=+Number(r).toFixed(2);
+    S.fxs=src||'Live';
+    S.fxd=new Date().toLocaleString();
+    save();all();
+  }else{
+    $('fxs').textContent='Could not reach the rate service. Check your internet and try again.';
+  }
+};
+
+$('g24sar').onchange=()=>{S.gold.g24sar=parseFloat($('g24sar').value)||S.gold.g24sar;S.gold.upd=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});save();goldView();};
+$('g24inr').onchange=()=>{S.gold.g24inr=parseFloat($('g24inr').value)||S.gold.g24inr;S.gold.upd=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});save();goldView();};
+$('ggrams').oninput=goldView;
+$('gkarat').onchange=goldView;
+
 $('rem').onchange=()=>{if(window.Android)Android.setReminder($('rem').checked);else{$('rem').checked=false;showToast('Reminders work inside the Android app')}};
 window.onRem=on=>{$('rem').checked=on};
 if(window.Android)$('rem').checked=Android.reminderOn();
