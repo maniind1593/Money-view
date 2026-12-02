@@ -20,6 +20,7 @@ jobs:
           java-version: '21'
       - name: Setup Android & Apply Security Hardening
         run: |
+          set -e
           npm install
           npx cap add android
           npx cap sync android
@@ -58,19 +59,41 @@ if "android:allowBackup=" not in s:
 open(p, "w", encoding="utf-8").write(s)
 '
 
-      - name: Build & Sign APK (v2/v3)
+      - name: Build Android APK
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleRelease || ./gradlew assembleDebug
+          set -e
+          chmod +x android/gradlew
+          ./android/gradlew --project-dir android assembleDebug
 
       - name: Sign & Zipalign with apksigner (v2/v3)
         run: |
-          BUILD_TOOLS=$(ls -d ${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/* | sort -V | tail -n 1)
-          APK_IN=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
-          keytool -genkeypair -v -keystore release.keystore -alias manimoney -keyalg RSA -keysize 2048 -validity 10000 -storepass ChangeMe123! -keypass ChangeMe123! -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
-          "$BUILD_TOOLS/zipalign" -p 4 "$APK_IN" aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks release.keystore --ks-key-alias manimoney --ks-pass pass:ChangeMe123! --key-pass pass:ChangeMe123! --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --out mani-money-signed.apk aligned.apk
+          set -e
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/"* 2>/dev/null | sort -V | tail -n 1)
+          APK_IN=$(find android/app/build/outputs/apk -type f -name "*.apk" | head -n 1)
+          echo "APK_IN=$APK_IN | BUILD_TOOLS=$BUILD_TOOLS"
+          test -n "$APK_IN"
+          test -n "$BUILD_TOOLS"
+          keytool -genkeypair -noprompt -v \
+            -keystore release.keystore \
+            -alias manimoney \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass ChangeMe123! \
+            -keypass ChangeMe123! \
+            -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_IN" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks release.keystore \
+            --ks-key-alias manimoney \
+            --ks-pass pass:ChangeMe123! \
+            --key-pass pass:ChangeMe123! \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out mani-money-signed.apk \
+            aligned.apk
+          ls -lh mani-money-signed.apk
 
       - name: Upload Signed APK
         uses: actions/upload-artifact@v6
