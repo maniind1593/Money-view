@@ -1,5 +1,14 @@
 {
   "appId": "com.manimoney.app",
   "appName": "Mani Money",
-  "webDir": "www"
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  }
 }
