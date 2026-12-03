@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       CI: true
     steps:
@@ -18,6 +20,27 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Read version and stamp web app
+        id: ver
+        run: |
+          set -e
+          VER=$(python3 -c "import json;print(json.load(open('version.json'))['version'])")
+          if ! echo "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::version.json \"version\" must look like 1.2.3 (got '$VER')"
+            exit 1
+          fi
+          IFS=. read -r MA MI PA <<< "$VER"
+          if [ "$MI" -ge 100 ] || [ "$PA" -ge 100 ]; then
+            echo "::error::minor and patch must be below 100 (got $VER)"
+            exit 1
+          fi
+          CODE=$((MA * 10000 + MI * 100 + PA))
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          sed -i -E "s/^const APP_VER='[^']*';/const APP_VER='$VER';/" www/index.html
+          grep -q "^const APP_VER='$VER';" www/index.html
+          echo "Building version $VER (versionCode $CODE)"
+
       - name: Setup Android & Apply Security Hardening
         run: |
           set -e
@@ -60,6 +83,18 @@ jobs:
               s = s.replace('<application', '<application android:allowBackup="false"', 1)
           open(p, "w", encoding="utf-8").write(s)
           PY
+
+      - name: Stamp Android version
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          VCODE: ${{ steps.ver.outputs.code }}
+        run: |
+          set -e
+          G=android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode $VCODE/; s/versionName \"[^\"]*\"/versionName \"$VERSION\"/" "$G"
+          grep -q "versionCode $VCODE" "$G"
+          grep -q "versionName \"$VERSION\"" "$G"
+          grep -n "versionCode\|versionName" "$G"
 
       - name: Build Android APK
         run: |
@@ -117,3 +152,23 @@ jobs:
         with:
           name: ManiMoney-APK
           path: mani-money-signed.apk
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          set -e
+          TAG="v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists, so no new release was made. Change \"version\" in version.json to publish a new one."
+            exit 0
+          fi
+          APK="ManiMoney-$TAG.apk"
+          cp mani-money-signed.apk "$APK"
+          python3 -c "import json;print((json.load(open('version.json')).get('notes') or '').strip())" > release-notes.txt
+          grep -q '[^[:space:]]' release-notes.txt || echo "Mani Money $TAG" > release-notes.txt
+          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Mani Money $TAG" --notes-file release-notes.txt
+          echo "Published $TAG"
