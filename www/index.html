@@ -229,9 +229,11 @@ label.f{font-size:12px;color:var(--mu);display:block}
     <div class="mu" data-i18n="backupSub">Share a copy of your data, download Excel CSV, or paste text to restore.</div>
     <div class="g2">
       <button class="primary" id="exp" type="button" data-i18n="shareBk">Share backup</button>
-      <button class="primary jade" id="csv" type="button">Download CSV</button>
+      <button class="primary jade" id="csv" type="button">Export CSV</button>
     </div>
-    <textarea id="impt" rows="3" placeholder="Paste backup text here" style="margin-top:8px"></textarea>
+    <button class="primary dark-btn" id="impf" type="button" data-i18n="restoreFile" style="margin-top:8px">Restore from file</button>
+    <input type="file" id="impfile" hidden>
+    <textarea id="impt" rows="3" placeholder="Or paste backup text here" style="margin-top:8px"></textarea>
     <button class="primary dark-btn" id="imp" type="button" data-i18n="restoreBtn">Restore from text</button>
   </div>
 </section>
@@ -315,8 +317,8 @@ const DEFAULT_QUICK=[
 ];
 
 const I18N={
-  en:{expense:'Expense (-)',income:'Income (+)',addBtn:'Add expense',addInc:'Add income',updBtn:'Update entry',incLbl:'Income',expLbl:'Expense',balLbl:'Balance',monBud:'Monthly budget ₹',byCat:'By category',last7:'Last 7 days',searchTitle:'Search entries this month',planTitle:'SIP and SBI loan plan',monSip:'Monthly SIP ₹',loanAmt:'Loan amount ₹',expRet:'Expected return % a year',loanTenure:'Loan tenure (Months)',recTitle:'Monthly Recurring Bills / Commitments',addRec:'Add recurring',chkRate:'Check live rate',goldTitle:'Live Gold Rate (Per Gram)',goldGrams:'Grams',goldKarat:'Karat',setTitle:'Settings',themeTitle:'Dark Mode',themeSub:'Switch between Light and Dark theme',uiLangTitle:'App Language',uiLangSub:'Choose English or Tamil interface',updTitle:'App Update',updSub:'Checks GitHub release directly and lets you download & install.',chkUpd:'Check for updates',remVoice:'Reminder and voice',remTxt:'Remind me on the 18th at 7 pm every month',vLang:'Voice language',readAloud:"Read today's total aloud",backupTitle:'Backup & Export',backupSub:'Share a copy of your data, download Excel CSV, or paste text to restore.',shareBk:'Share backup',restoreBtn:'Restore from text',navToday:'Today',navMon:'Month',navPlan:'Plan'},
-  ta:{expense:'செலவு (-)',income:'வரவு (+)',addBtn:'செலவு சேர்',addInc:'வரவு சேர்',updBtn:'மாற்றுக',incLbl:'வரவு',expLbl:'செலவு',balLbl:'மீதம்',monBud:'மாத பட்ஜெட் ₹',byCat:'வகை வாரியாக',last7:'கடந்த 7 நாட்கள்',searchTitle:'இந்த மாத பதிவுகளைத் தேடு',planTitle:'SIP & SBI கடன் திட்டம்',monSip:'மாத SIP ₹',loanAmt:'கடன் தொகை ₹',expRet:'எதிர்பார்க்கும் வட்டி %',loanTenure:'கடன் காலம் (மாதங்கள்)',recTitle:'மாதாந்திர தொடர் செலவுகள் / பில்கள்',addRec:'தொடர் செலவு சேர்',chkRate:'நேரடி மதிப்பு பார்',goldTitle:'நேரடி தங்க விலை (1 கிராம்)',goldGrams:'கிராம்',goldKarat:'கேரட்',setTitle:'அமைப்புகள்',themeTitle:'டார்க் மோட்',themeSub:'Light மற்றும் Dark தீம் மாற்றவும்',uiLangTitle:'செயலி மொழி',uiLangSub:'English அல்லது Tamil மொழி தேர்வு',updTitle:'ஆப் அப்டேட்',updSub:'GitHub release-ல் புதிய APK உள்ளதா என நேரடியாக சரிபார்க்கும்.',chkUpd:'அப்டேட் இருக்கா பார்',remVoice:'நினைவூட்டல் & குரல்',remTxt:'மாதம் 18-ம் தேதி இரவு 7 மணிக்கு நினைவூட்டு',vLang:'குரல் மொழி',readAloud:'இன்றைய மொத்தத்தை வாசி',backupTitle:'பேக்கப் & எக்செல்',backupSub:'தரவை பகிரவும், CSV பதிவிறக்கவும் அல்லது மீட்டெடுக்கவும்.',shareBk:'பேக்கப் பகிர்',restoreBtn:'மீட்டெடு',navToday:'இன்று',navMon:'மாதம்',navPlan:'திட்டம்'}
+  en:{expense:'Expense (-)',income:'Income (+)',addBtn:'Add expense',addInc:'Add income',updBtn:'Update entry',incLbl:'Income',expLbl:'Expense',balLbl:'Balance',monBud:'Monthly budget ₹',byCat:'By category',last7:'Last 7 days',searchTitle:'Search entries this month',planTitle:'SIP and SBI loan plan',monSip:'Monthly SIP ₹',loanAmt:'Loan amount ₹',expRet:'Expected return % a year',loanTenure:'Loan tenure (Months)',recTitle:'Monthly Recurring Bills / Commitments',addRec:'Add recurring',chkRate:'Check live rate',goldTitle:'Live Gold Rate (Per Gram)',goldGrams:'Grams',goldKarat:'Karat',setTitle:'Settings',themeTitle:'Dark Mode',themeSub:'Switch between Light and Dark theme',uiLangTitle:'App Language',uiLangSub:'Choose English or Tamil interface',updTitle:'App Update',updSub:'Checks GitHub release directly and lets you download & install.',chkUpd:'Check for updates',remVoice:'Reminder and voice',remTxt:'Remind me on the 18th at 7 pm every month',vLang:'Voice language',readAloud:"Read today's total aloud",backupTitle:'Backup & Export',backupSub:'Save a backup file, export Excel CSV, or restore from a file or pasted text.',restoreFile:'Restore from file',shareBk:'Share backup',restoreBtn:'Restore from text',navToday:'Today',navMon:'Month',navPlan:'Plan'},
+  ta:{expense:'செலவு (-)',income:'வரவு (+)',addBtn:'செலவு சேர்',addInc:'வரவு சேர்',updBtn:'மாற்றுக',incLbl:'வரவு',expLbl:'செலவு',balLbl:'மீதம்',monBud:'மாத பட்ஜெட் ₹',byCat:'வகை வாரியாக',last7:'கடந்த 7 நாட்கள்',searchTitle:'இந்த மாத பதிவுகளைத் தேடு',planTitle:'SIP & SBI கடன் திட்டம்',monSip:'மாத SIP ₹',loanAmt:'கடன் தொகை ₹',expRet:'எதிர்பார்க்கும் வட்டி %',loanTenure:'கடன் காலம் (மாதங்கள்)',recTitle:'மாதாந்திர தொடர் செலவுகள் / பில்கள்',addRec:'தொடர் செலவு சேர்',chkRate:'நேரடி மதிப்பு பார்',goldTitle:'நேரடி தங்க விலை (1 கிராம்)',goldGrams:'கிராம்',goldKarat:'கேரட்',setTitle:'அமைப்புகள்',themeTitle:'டார்க் மோட்',themeSub:'Light மற்றும் Dark தீம் மாற்றவும்',uiLangTitle:'செயலி மொழி',uiLangSub:'English அல்லது Tamil மொழி தேர்வு',updTitle:'ஆப் அப்டேட்',updSub:'GitHub release-ல் புதிய APK உள்ளதா என நேரடியாக சரிபார்க்கும்.',chkUpd:'அப்டேட் இருக்கா பார்',remVoice:'நினைவூட்டல் & குரல்',remTxt:'மாதம் 18-ம் தேதி இரவு 7 மணிக்கு நினைவூட்டு',vLang:'குரல் மொழி',readAloud:'இன்றைய மொத்தத்தை வாசி',backupTitle:'பேக்கப் & எக்செல்',backupSub:'தரவை கோப்பாக சேமிக்கவும், CSV ஏற்றுமதி செய்யவும், கோப்பு அல்லது உரையிலிருந்து மீட்டெடுக்கவும்.',restoreFile:'கோப்பிலிருந்து மீட்டெடு',shareBk:'பேக்கப் பகிர்',restoreBtn:'மீட்டெடு',navToday:'இன்று',navMon:'மாதம்',navPlan:'திட்டம்'}
 };
 
 const KW={tea:/tea|chai|coffee|டீ|தேநீர்|காபி/i,fuel:/petrol|fuel|diesel|பெட்ரோல்|டீசல்/i,move:/\bbus\b|auto|taxi|metro|train|travel|ticket|பஸ்|ஆட்டோ|டிக்கெட்/i,shop:/grocer|vegetable|milk|மளிகை|காய்கறி|பால்|அரிசி/i,bill:/bill|recharge|rent|electric|water|wifi|பில்|ரீசார்ஜ்|வாடகை/i,care:/medic|doctor|hospital|pharmacy|மருந்து|மருத்துவ/i,buy:/dress|shirt|shoe|shopping|துணி|ஆடை/i,sal:/salary|bonus|income|சம்பளம்|வரவு/i,food:/food|meal|lunch|dinner|breakfast|biryani|tiffin|hotel|சாப்பாடு|உணவு|பிரியாணி|டிபன்|ஹோட்டல்/i};
@@ -746,29 +748,83 @@ $('say').onclick=()=>{
   }
   alert(s);
 };
-$('exp').onclick=()=>{
+/* ---------- Backup, CSV export and restore ---------- */
+// In the Android app (Capacitor) the native layer injects Capacitor.Plugins.Filesystem / .Share.
+// In a normal browser they do not exist, and the older fallbacks below are used.
+const capPlugin=n=>{
+  try{
+    const c=window.Capacitor;
+    if(c&&typeof c.isNativePlatform==='function'&&c.isNativePlatform()&&c.Plugins&&c.Plugins[n])return c.Plugins[n];
+  }catch(_){}
+  return null;
+};
+const isCancel=e=>/cancel/i.test(String((e&&e.message)||e||''));
+// Writes a text file to cache/shared/ (the only cache folder the app's FileProvider exposes)
+// and opens the Android share sheet. Returns false when not running inside the Android app.
+async function shareTextFile(name,text,title){
+  const FS=capPlugin('Filesystem'),SH=capPlugin('Share');
+  if(!FS||!SH)return false;
+  try{ // remove files from earlier exports so old finance data does not pile up in cache
+    const old=await FS.readdir({path:'shared',directory:'CACHE'});
+    for(const x of (old&&old.files)||[]){
+      if(x&&x.name&&x.name!==name){try{await FS.deleteFile({path:'shared/'+x.name,directory:'CACHE'});}catch(_){}}
+    }
+  }catch(_){}
+  const w=await FS.writeFile({path:'shared/'+name,data:text,directory:'CACHE',encoding:'utf8',recursive:true});
+  await SH.share({title:name,files:[w.uri],dialogTitle:title});
+  return true;
+}
+$('exp').onclick=async()=>{
   const j=JSON.stringify(S);
+  try{
+    if(await shareTextFile('ManiMoney-backup-'+ds(new Date())+'.json',j,'Save or send your backup'))return;
+  }catch(e){
+    if(isCancel(e))return;
+  }
   if(window.Android&&typeof Android.share==='function'){
     try{Android.share(j);return;}catch(_){}
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(j).then(()=>alert('Backup copied to clipboard!')).catch(()=>alert('Copy failed.'));
+  }else{
+    alert('Could not create a backup on this device.');
   }
 };
-$('csv').onclick=()=>{
+$('csv').onclick=async()=>{
   const rows=[[csvCell('Date'),csvCell('Type'),csvCell('Category'),csvCell('Original_Amount'),csvCell('Currency'),csvCell('INR_Amount'),csvCell('Note')]];
   S.e.forEach(x=>rows.push([csvCell(x.d),csvCell(x.t==='inc'?'Income':'Expense'),csvCell(x.c),csvCell(x.o),csvCell(x.u),csvCell((+x.a||0).toFixed(2)),csvCell(x.n||'')]));
-  const blob=new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+  const text='\uFEFF'+rows.map(r=>r.join(',')).join('\n');
+  const name='ManiMoney_'+ds(new Date())+'.csv';
+  try{
+    if(await shareTextFile(name,text,'Save or send your CSV'))return;
+  }catch(e){
+    if(isCancel(e))return;
+    alert('Could not export the CSV: '+((e&&e.message)||e));
+    return;
+  }
+  const blob=new Blob([text],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='ManiMoney_'+ds(new Date())+'.csv';a.click();
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
-$('imp').onclick=()=>{
+function restoreFromText(txt){
   try{
-    const o=JSON.parse($('impt').value);
+    const o=JSON.parse(String(txt||'').replace(/^\uFEFF/,''));
     if(!o||typeof o!=='object'||!Array.isArray(o.e)||!o.p||typeof o.p!=='object')throw new Error('invalid');
+    if(!confirm('Restore this backup? It replaces everything now in the app ('+o.e.length+' entries in the backup, '+S.e.length+' entries now).'))return;
     S=o;save();location.reload();
-  }catch(_){alert('That backup text is not valid.')}
+  }catch(_){alert('That backup is not valid.')}
+}
+$('imp').onclick=()=>restoreFromText($('impt').value);
+$('impf').onclick=()=>$('impfile').click();
+$('impfile').onchange=()=>{
+  const inp=$('impfile'),f=inp.files&&inp.files[0];
+  if(!f)return;
+  if(f.size>10*1024*1024){alert('That file is too big to be a backup.');inp.value='';return;}
+  const r=new FileReader();
+  r.onload=()=>{const t=String(r.result||'');inp.value='';restoreFromText(t);};
+  r.onerror=()=>{inp.value='';alert('Could not read that file.');};
+  r.readAsText(f);
 };
 document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 try{all();}catch(err){
