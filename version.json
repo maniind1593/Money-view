@@ -1,4 +1,4 @@
 {
-  "version": "1.5.1",
-  "notes": "CSV export fixed. Stable signing key, so updates install over the old app. In-app update check now works."
+  "version": "1.5.2",
+  "notes": "Backup now saves as a .json file you can send to Drive or WhatsApp. CSV export opens the Android share sheet. Restore from a backup file added."
 }
