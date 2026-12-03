@@ -21,6 +21,7 @@ jobs:
       - name: Setup Android & Apply Security Hardening
         run: |
           set -e
+          test -f www/index.html
           npm install
           npx cap add android
           npx cap sync android
