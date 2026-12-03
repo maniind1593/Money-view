@@ -262,7 +262,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
     <div style="margin-top:12px">
       <div class="nav">
         <b data-i18n="updTitle">App Update</b>
-        <span class="mu">v1.5.0</span>
+        <span class="mu" id="appVer"></span>
       </div>
       <div class="mu" style="margin-top:4px" data-i18n="updSub">Checks GitHub release directly and lets you download & install.</div>
 
@@ -289,8 +289,9 @@ label.f{font-size:12px;color:var(--mu);display:block}
 
 <script>
 const $=id=>document.getElementById(id);
-const APP_VER='1.5.0';
+const APP_VER='1.5.1';
 const GITHUB_REPO='maniind1593/Money-view';
+$('appVer').textContent='v'+APP_VER;
 
 const CATS=[
   ['food','🍛','Food','உணவு'],
