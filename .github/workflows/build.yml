@@ -24,40 +24,41 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          python3 - << 'PY'
+          import os
+          os.makedirs("android/app/src/main/res/xml", exist_ok=True)
+          net_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<network-security-config>\n'
+              '  <base-config cleartextTrafficPermitted="false">\n'
+              '    <trust-anchors>\n'
+              '      <certificates src="system" />\n'
+              '    </trust-anchors>\n'
+              '  </base-config>\n'
+              '</network-security-config>\n'
+          )
+          paths_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<paths xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              '  <cache-path name="shared_cache" path="shared/" />\n'
+              '  <files-path name="app_files" path="exports/" />\n'
+              '</paths>\n'
+          )
+          open("android/app/src/main/res/xml/network_security_config.xml", "w", encoding="utf-8").write(net_xml)
+          open("android/app/src/main/res/xml/file_paths.xml", "w", encoding="utf-8").write(paths_xml)
 
-          mkdir -p android/app/src/main/res/xml
-          cat << 'EOF' > android/app/src/main/res/xml/network_security_config.xml
-<?xml version="1.0" encoding="utf-8"?>
-<network-security-config>
-  <base-config cleartextTrafficPermitted="false">
-    <trust-anchors>
-      <certificates src="system" />
-    </trust-anchors>
-  </base-config>
-</network-security-config>
-EOF
-
-          cat << 'EOF' > android/app/src/main/res/xml/file_paths.xml
-<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
-  <cache-path name="shared_cache" path="shared/" />
-  <files-path name="app_files" path="exports/" />
-</paths>
-EOF
-
-          python3 -c '
-p = "android/app/src/main/AndroidManifest.xml"
-s = open(p, encoding="utf-8").read()
-s = s.replace("android:debuggable=\"true\"", "android:debuggable=\"false\"")
-s = s.replace("android:allowBackup=\"true\"", "android:allowBackup=\"false\"")
-if "android:networkSecurityConfig=" not in s:
-    s = s.replace("<application", "<application android:networkSecurityConfig=\"@xml/network_security_config\"", 1)
-if "android:debuggable=" not in s:
-    s = s.replace("<application", "<application android:debuggable=\"false\"", 1)
-if "android:allowBackup=" not in s:
-    s = s.replace("<application", "<application android:allowBackup=\"false\"", 1)
-open(p, "w", encoding="utf-8").write(s)
-'
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace('android:debuggable="true"', 'android:debuggable="false"')
+          s = s.replace('android:allowBackup="true"', 'android:allowBackup="false"')
+          if 'android:networkSecurityConfig=' not in s:
+              s = s.replace('<application', '<application android:networkSecurityConfig="@xml/network_security_config"', 1)
+          if 'android:debuggable=' not in s:
+              s = s.replace('<application', '<application android:debuggable="false"', 1)
+          if 'android:allowBackup=' not in s:
+              s = s.replace('<application', '<application android:allowBackup="false"', 1)
+          open(p, "w", encoding="utf-8").write(s)
+          PY
 
       - name: Build Android APK
         run: |
