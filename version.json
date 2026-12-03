@@ -1,5 +1,4 @@
 {
-  "version": "1.5.0",
-  "apkUrl": "https://github.com/YOUR_USER/mani-money/releases/download/v1.5.0/app-debug.apk",
-  "notes": "New categories & faster sync"
+  "version": "1.5.1",
+  "notes": "CSV export fixed. Stable signing key, so updates install over the old app. In-app update check now works."
 }
