@@ -68,6 +68,10 @@ jobs:
           ./android/gradlew --project-dir android assembleDebug
 
       - name: Sign & Zipalign with apksigner (v2/v3)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set -e
           BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/"* 2>/dev/null | sort -V | tail -n 1)
@@ -75,26 +79,37 @@ jobs:
           echo "APK_IN=$APK_IN | BUILD_TOOLS=$BUILD_TOOLS"
           test -n "$APK_IN"
           test -n "$BUILD_TOOLS"
-          keytool -genkeypair -noprompt -v \
-            -keystore release.keystore \
-            -alias manimoney \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass ChangeMe123! \
-            -keypass ChangeMe123! \
-            -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
+
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "Using persistent signing key from repository secrets"
+            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+          else
+            echo "::warning::Signing secrets missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS). Using a TEMPORARY key, so this APK will NOT install as an update over a previously installed build."
+            export KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            export KEY_ALIAS="manimoney"
+            keytool -genkeypair -noprompt \
+              -keystore release.keystore \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEYSTORE_PASSWORD" \
+              -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
+          fi
+
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_IN" aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
             --ks release.keystore \
-            --ks-key-alias manimoney \
-            --ks-pass pass:ChangeMe123! \
-            --key-pass pass:ChangeMe123! \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEYSTORE_PASSWORD \
             --v1-signing-enabled true \
             --v2-signing-enabled true \
             --v3-signing-enabled true \
             --out mani-money-signed.apk \
             aligned.apk
+          rm -f release.keystore
           ls -lh mani-money-signed.apk
 
       - name: Upload Signed APK
