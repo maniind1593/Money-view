@@ -1,0 +1,87 @@
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index e3c462b..5dd25ad 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -68,6 +68,10 @@ jobs:
+           ./android/gradlew --project-dir android assembleDebug
+ 
+       - name: Sign & Zipalign with apksigner (v2/v3)
++        env:
++          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
++          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
++          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+         run: |
+           set -e
+           BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/"* 2>/dev/null | sort -V | tail -n 1)
+@@ -75,26 +79,37 @@ jobs:
+           echo "APK_IN=$APK_IN | BUILD_TOOLS=$BUILD_TOOLS"
+           test -n "$APK_IN"
+           test -n "$BUILD_TOOLS"
+-          keytool -genkeypair -noprompt -v \
+-            -keystore release.keystore \
+-            -alias manimoney \
+-            -keyalg RSA \
+-            -keysize 2048 \
+-            -validity 10000 \
+-            -storepass ChangeMe123! \
+-            -keypass ChangeMe123! \
+-            -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
++
++          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
++            echo "Using persistent signing key from repository secrets"
++            echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
++          else
++            echo "::warning::Signing secrets missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS). Using a TEMPORARY key, so this APK will NOT install as an update over a previously installed build."
++            export KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
++            export KEY_ALIAS="manimoney"
++            keytool -genkeypair -noprompt \
++              -keystore release.keystore \
++              -alias "$KEY_ALIAS" \
++              -keyalg RSA \
++              -keysize 2048 \
++              -validity 10000 \
++              -storepass "$KEYSTORE_PASSWORD" \
++              -keypass "$KEYSTORE_PASSWORD" \
++              -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
++          fi
++
+           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_IN" aligned.apk
+           "$BUILD_TOOLS/apksigner" sign \
+             --ks release.keystore \
+-            --ks-key-alias manimoney \
+-            --ks-pass pass:ChangeMe123! \
+-            --key-pass pass:ChangeMe123! \
++            --ks-key-alias "$KEY_ALIAS" \
++            --ks-pass env:KEYSTORE_PASSWORD \
++            --key-pass env:KEYSTORE_PASSWORD \
+             --v1-signing-enabled true \
+             --v2-signing-enabled true \
+             --v3-signing-enabled true \
+             --out mani-money-signed.apk \
+             aligned.apk
++          rm -f release.keystore
+           ls -lh mani-money-signed.apk
+ 
+       - name: Upload Signed APK
+diff --git a/www/index.html b/www/index.html
+index 0b718b8..018aa55 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -354,7 +354,7 @@ const safeHttpsUrl=u=>{
+   }catch(_){return null;}
+ };
+ const csvCell=v=>{
+-  const s=String(v==null?'':'').replace(/"/g,'""');
++  const s=String(v==null?'':v).replace(/"/g,'""');
+   const guarded=/^[=+\-@\t\r]/.test(s)?"'"+s:s;
+   return '"'+guarded+'"';
+ };
+@@ -757,7 +757,7 @@ $('exp').onclick=()=>{
+ $('csv').onclick=()=>{
+   const rows=[[csvCell('Date'),csvCell('Type'),csvCell('Category'),csvCell('Original_Amount'),csvCell('Currency'),csvCell('INR_Amount'),csvCell('Note')]];
+   S.e.forEach(x=>rows.push([csvCell(x.d),csvCell(x.t==='inc'?'Income':'Expense'),csvCell(x.c),csvCell(x.o),csvCell(x.u),csvCell((+x.a||0).toFixed(2)),csvCell(x.n||'')]));
+-  const blob=new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
++  const blob=new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download='ManiMoney_'+ds(new Date())+'.csv';a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1500);
