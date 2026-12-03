@@ -1,4 +1,4 @@
 {
-  "version": "1.5.2",
-  "notes": "Backup now saves as a .json file you can send to Drive or WhatsApp. CSV export opens the Android share sheet. Restore from a backup file added."
+  "version": "1.5.3",
+  "notes": "Rebuilt with the new backup features: backup as a .json file, CSV via the share sheet, and restore from a file."
 }
