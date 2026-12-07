@@ -1,4 +1,4 @@
 {
-  "version": "1.5.3",
-  "notes": "Rebuilt with the new backup features: backup as a .json file, CSV via the share sheet, and restore from a file."
+  "version": "1.6.0",
+  "notes": "Backup now lives in Settings. Bill reminders, auto-log bills, category limits with charts, remittance log, voice input and app lock (PIN or fingerprint) added."
 }
