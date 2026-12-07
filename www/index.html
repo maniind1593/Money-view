@@ -29,6 +29,7 @@ function showTab(tabName) {
   } catch (_) {}
 }
 </script>
+<script>try{if(localStorage.getItem('mm_lock'))document.documentElement.classList.add('locked')}catch(_){}</script>
 <style>
 :root{--ink:#12263A;--hero:#12263A;--paper:#F2F5F3;--card:#fff;--brass:#D99A1E;--jade:#1F7A5C;--rose:#B3382C;--mu:#5C6B76;--ln:#DCE3E0;--chip-bg:#fff;--qchip-bg:#FFFBF2}
 body.dark{--ink:#F1F5F9;--hero:#0B1622;--paper:#0F172A;--card:#1E293B;--brass:#EAB308;--jade:#22C55E;--rose:#F87171;--mu:#94A3B8;--ln:#334155;--chip-bg:#0F172A;--qchip-bg:#1E293B}
@@ -83,6 +84,26 @@ label.f{font-size:12px;color:var(--mu);display:block}
 .set-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln);gap:10px}
 .upd-box{background:var(--paper);border:1px solid var(--brass);border-radius:12px;padding:12px;margin-top:10px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--jade);margin-left:4px}
+
+.sheet{max-height:92vh}
+.sec{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mu);margin:18px 0 4px;padding-top:4px}
+.toast{position:fixed;left:14px;right:14px;bottom:92px;z-index:50;background:#12263A;color:#fff;padding:10px 14px;border-radius:12px;font-size:13px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+body.dark .toast{background:#334155}
+.empty{text-align:center;padding:20px 14px;color:var(--mu);font-size:13px}.empty .em{font-size:34px;display:block;margin-bottom:4px}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}.empty .chip{margin-top:10px}
+.donut{display:flex;align-items:center;gap:14px;margin:10px 0 6px}.donut svg{width:118px;height:118px;flex:none}
+.legend{flex:1;font-size:12px;min-width:0}.legend div{display:flex;align-items:center;gap:6px;margin:3px 0}.legend i{width:10px;height:10px;border-radius:3px;flex:none}.legend span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr{display:flex;align-items:flex-end;gap:8px;height:112px;margin-top:8px}.tr>div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.tr .pr{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:84px;margin-bottom:4px}.tr .pr i{display:block;width:11px;border-radius:4px 4px 0 0;min-height:2px}
+.i-inc{background:var(--jade)}.i-exp{background:var(--brass)}
+.due{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13px}.due:last-child{border-bottom:0}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--paper);color:var(--mu);white-space:nowrap;border:1px solid var(--ln)}.tag.soon{background:var(--brass);color:#12263A;border-color:var(--brass);font-weight:700}.tag.warn{background:var(--rose);color:#fff;border-color:var(--rose)}
+.qc{display:flex;justify-content:space-between;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;font-size:13px;background:var(--chip-bg)}
+#lock{position:fixed;inset:0;z-index:100;background:var(--hero);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+html.locked #lock{display:flex}
+#lock .pin{display:flex;gap:14px;margin:18px 0 22px}#lock .pin i{width:14px;height:14px;border-radius:50%;border:2px solid #B9C6CF}#lock .pin i.on{background:var(--brass);border-color:var(--brass)}
+#lock .pad{display:grid;grid-template-columns:repeat(3,70px);gap:14px}#lock .pad button{height:64px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:24px;font-weight:600}#lock .pad button:active{background:rgba(255,255,255,.28)}
+#lock .lk-link{background:none;border:0;color:#B9C6CF;font:inherit;font-size:13px;margin-top:18px;text-decoration:underline}
+#lock .lk-x{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;width:38px;height:38px;font-size:16px}
+.shake{animation:sh .3s}@keyframes sh{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 </style></head><body>
 
 <section id="t-today" class="pg">
@@ -97,7 +118,9 @@ label.f{font-size:12px;color:var(--mu);display:block}
     </div>
     <div class="big" id="dtot"></div>
     <div class="sub" id="dsar"></div>
+    <div class="g3" id="tstats"></div>
   </div>
+  <div id="dueCard"></div>
 
   <div class="card">
     <div class="pill-sw">
@@ -120,6 +143,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
     </div>
   </div>
   <div id="list"></div>
+  <div id="upCard"></div>
 </section>
 
 <section id="t-mon" class="pg" hidden>
@@ -139,8 +163,13 @@ label.f{font-size:12px;color:var(--mu);display:block}
     <div class="bar"><i id="bbar"></i></div>
     <div class="mu" id="bnote"></div>
   </div>
-  <div class="card"><b data-i18n="byCat">By category</b><div id="cats"></div></div>
+  <div class="card"><b data-i18n="byCat">By category</b>
+    <div id="donut"></div>
+    <div id="cats"></div>
+    <details id="cbd" style="margin-top:10px"><summary class="mu" style="cursor:pointer" data-i18n="cbSum">Set category limits</summary><div id="cbBox" style="margin-top:8px"></div></details>
+  </div>
   <div class="card"><b data-i18n="last7">Last 7 days</b><div class="wk" id="wk"></div></div>
+  <div class="card"><b data-i18n="trendT">Last 6 months</b><div class="tr" id="trend"></div><div class="mu" id="trendLeg" style="margin-top:6px"></div></div>
   <div class="card">
     <b data-i18n="searchTitle">Search entries this month</b>
     <div class="row" style="margin-top:8px">
@@ -167,6 +196,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
   <div class="card" id="emiBox"></div>
   <div class="card">
     <b data-i18n="recTitle">Monthly Recurring Bills / Commitments</b>
+    <div class="chips" id="rpre" style="margin:8px 0 0"></div>
     <div class="g2" style="margin-top:8px">
       <input id="rname" maxlength="80" placeholder="Name (e.g. Room Rent)">
       <input id="ramt" type="number" inputmode="decimal" min="0" placeholder="Amount ₹">
@@ -219,22 +249,25 @@ label.f{font-size:12px;color:var(--mu);display:block}
   </div>
 
   <div class="card">
-    <b data-i18n="remVoice">Reminder and voice</b>
-    <label class="f" style="margin:10px 0"><input type="checkbox" id="rem"> <span data-i18n="remTxt">Remind me on the 18th at 7 pm every month</span></label>
-    <label class="f"><span data-i18n="vLang">Voice language</span><select id="lang"><option value="ta-IN">Tamil</option><option value="en-IN">English (India)</option></select></label>
-    <button class="primary" id="say" type="button" data-i18n="readAloud">Read today's total aloud</button>
+    <b data-i18n="qcT">Quick convert</b>
+    <div id="qconv" class="g2" style="margin-top:8px"></div>
   </div>
+
   <div class="card">
-    <b data-i18n="backupTitle">Backup & Export</b>
-    <div class="mu" data-i18n="backupSub">Share a copy of your data, download Excel CSV, or paste text to restore.</div>
-    <div class="g2">
-      <button class="primary" id="exp" type="button" data-i18n="shareBk">Share backup</button>
-      <button class="primary jade" id="csv" type="button">Export CSV</button>
+    <div class="nav"><b data-i18n="rmT">Remittance log</b><span class="mu" id="rmSub"></span></div>
+    <div class="mu" data-i18n="rmS">Track money sent from Saudi: the rate you got and the fee you paid.</div>
+    <div id="rmSum" style="margin-top:8px"></div>
+    <div class="g2" style="margin-top:10px">
+      <label class="f"><span data-i18n="rmDate">Date</span><input id="rmd" type="date"></label>
+      <label class="f"><span data-i18n="rmSar">SAR sent</span><input id="rmsar" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <label class="f"><span data-i18n="rmRate">Rate got (&#8377; per SAR)</span><input id="rmrate" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <label class="f"><span data-i18n="rmFee">Fee (SAR)</span><input id="rmfee" type="number" inputmode="decimal" min="0" step="0.01"></label>
     </div>
-    <button class="primary dark-btn" id="impf" type="button" data-i18n="restoreFile" style="margin-top:8px">Restore from file</button>
-    <input type="file" id="impfile" hidden>
-    <textarea id="impt" rows="3" placeholder="Or paste backup text here" style="margin-top:8px"></textarea>
-    <button class="primary dark-btn" id="imp" type="button" data-i18n="restoreBtn">Restore from text</button>
+    <input id="rmn" maxlength="60" placeholder="Note (bank or app)" style="margin-top:8px">
+    <div class="mu" id="rmprev" style="margin-top:8px;font-weight:600;color:var(--ink)"></div>
+    <label class="f" style="margin-top:8px"><input type="checkbox" id="rminc"> <span data-i18n="rmInc">Also add the &#8377; received as an income entry</span></label>
+    <button class="primary" id="rmadd" type="button" data-i18n="rmAdd">Save remittance</button>
+    <div id="rmlist" style="margin-top:10px"></div>
   </div>
 </section>
 
@@ -245,6 +278,7 @@ label.f{font-size:12px;color:var(--mu);display:block}
       <button class="chip" id="closeSet" type="button">✕</button>
     </div>
 
+    <div class="sec" data-i18n="secApp">Appearance</div>
     <div class="set-row">
       <div>
         <b data-i18n="themeTitle">Dark Mode</b>
@@ -252,7 +286,6 @@ label.f{font-size:12px;color:var(--mu);display:block}
       </div>
       <button class="chip" id="setThemeBtn" type="button">🌙 Dark</button>
     </div>
-
     <div class="set-row">
       <div>
         <b data-i18n="uiLangTitle">App Language</b>
@@ -261,12 +294,54 @@ label.f{font-size:12px;color:var(--mu);display:block}
       <button class="chip" id="setLangBtn" type="button">தமிழ்</button>
     </div>
 
-    <div style="margin-top:12px">
-      <div class="nav">
-        <b data-i18n="updTitle">App Update</b>
-        <span class="mu" id="appVer"></span>
+    <div class="sec" data-i18n="secBk">Backup &amp; Export</div>
+    <div class="mu" data-i18n="backupSub">Save a backup file, export Excel CSV, or restore from a file or pasted text.</div>
+    <div class="mu" id="bkLast" style="margin-top:4px;font-weight:600"></div>
+    <div class="g2">
+      <button class="primary" id="exp" type="button" data-i18n="shareBk">Share backup</button>
+      <button class="primary jade" id="csv" type="button">Export CSV</button>
+    </div>
+    <button class="primary dark-btn" id="impf" type="button" data-i18n="restoreFile" style="margin-top:8px">Restore from file</button>
+    <input type="file" id="impfile" hidden>
+    <textarea id="impt" rows="3" placeholder="Or paste backup text here" style="margin-top:8px"></textarea>
+    <button class="primary dark-btn" id="imp" type="button" data-i18n="restoreBtn">Restore from text</button>
+
+    <div class="sec" data-i18n="secRem">Reminders &amp; voice</div>
+    <div class="set-row">
+      <div><b data-i18n="ntT">Bill reminders</b><div class="mu" data-i18n="ntS">A notification on the due day of each recurring bill (Plan tab)</div></div>
+      <input type="checkbox" id="ntOn">
+    </div>
+    <div class="set-row">
+      <div><b data-i18n="ntTimeT">Reminder time</b></div>
+      <input type="time" id="ntTime" style="width:auto">
+    </div>
+    <label class="set-row"><span data-i18n="remTxt">Remind me on the 18th at 7 pm every month</span><input type="checkbox" id="rem"></label>
+    <label class="f" style="margin-top:10px"><span data-i18n="vLang">Voice language</span><select id="lang"><option value="ta-IN">Tamil</option><option value="en-IN">English (India)</option></select></label>
+    <button class="primary" id="say" type="button" data-i18n="readAloud">Read today's total aloud</button>
+
+    <div class="sec" data-i18n="secSec">Security</div>
+    <div class="set-row">
+      <div><b data-i18n="lockT">App lock</b><div class="mu" id="lockSub"></div></div>
+      <button class="chip" id="lockBtn" type="button"></button>
+    </div>
+    <div id="lockOpts" hidden>
+      <div class="set-row">
+        <div><b data-i18n="lockAfterT">Auto-lock</b><div class="mu" data-i18n="lockAfterS">Ask for the PIN after leaving the app for</div></div>
+        <select id="lockAfter" style="width:auto"><option value="0">Immediately</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="300">5 minutes</option></select>
       </div>
-      <div class="mu" style="margin-top:4px" data-i18n="updSub">Checks GitHub release directly and lets you download & install.</div>
+      <div class="set-row" id="bioRow">
+        <div><b data-i18n="bioT">Fingerprint</b><div class="mu" data-i18n="bioS">Unlock with your fingerprint instead of typing the PIN</div></div>
+        <input type="checkbox" id="bioOn">
+      </div>
+      <div class="set-row">
+        <div><b data-i18n="pinChgT">Change PIN</b></div>
+        <button class="chip" id="pinChg" type="button" data-i18n="pinChgB">Change</button>
+      </div>
+    </div>
+
+    <div class="sec" style="display:flex;justify-content:space-between"><span data-i18n="secUpd">App update</span><span id="appVer" style="text-transform:none"></span></div>
+    <div>
+      <div class="mu" data-i18n="updSub">Checks GitHub release directly and lets you download &amp; install.</div>
 
       <button class="primary dark-btn" id="chkUpdBtn" type="button" data-i18n="chkUpd">Check for updates</button>
       <div id="updStatus" class="mu" style="margin-top:8px"></div>
@@ -281,6 +356,23 @@ label.f{font-size:12px;color:var(--mu);display:block}
     </div>
   </div>
 </div>
+
+<div id="lock" role="dialog" aria-modal="true">
+  <button id="lkCancel" type="button" class="lk-x" hidden>✕</button>
+  <div style="font-size:42px">🔒</div>
+  <b id="lkT" style="font-size:20px;margin-top:6px"></b>
+  <div id="lkS" class="sub" style="min-height:20px;margin-top:4px;text-align:center"></div>
+  <div class="pin" id="lkDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="lkPad">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Delete">⌫</button>
+  </div>
+  <button type="button" class="lk-link" id="lkFp" hidden></button>
+  <button type="button" class="lk-link" id="lkForgot"></button>
+</div>
+<div id="toast" class="toast" hidden></div>
 
 <nav class="tb">
   <button class="on" data-t="today" type="button" onclick="showTab('today')"><i>&#129534;</i><span data-i18n="navToday">Today</span></button>
@@ -336,11 +428,17 @@ S.lang=S.lang==='en-IN'?'en-IN':'ta-IN';
 S.ui=S.ui==='ta'?'ta':'en';
 S.dark=!!S.dark;
 S.quick=Array.isArray(S.quick)&&S.quick.length?S.quick.slice(0,12):DEFAULT_QUICK.slice();
-S.rec=Array.isArray(S.rec)?S.rec.slice(0,50):[];
+S.rec=(Array.isArray(S.rec)?S.rec:[]).filter(r=>r&&typeof r==='object'&&r.name!=null&&Number.isFinite(+r.amt)&&+r.amt>0).slice(0,50).map(r=>({name:String(r.name).slice(0,80),amt:+r.amt,day:Math.min(31,Math.max(1,parseInt(r.day,10)||18)),auto:!!r.auto,lm:typeof r.lm==='string'?r.lm.slice(0,7):''}));
 S.p=(S.p&&typeof S.p==='object')?S.p:{sip:5500,tgt:88000,r:12,ten:12,m:{}};
 if(!S.p.ten||+S.p.ten<1)S.p.ten=12;
 if(!S.p.m||typeof S.p.m!=='object')S.p.m={};
 S.gold=(S.gold&&typeof S.gold==='object')?S.gold:{g24sar:435.57,g24inr:12535,upd:'02 Dec 2026'};
+S.cb=(S.cb&&typeof S.cb==='object'&&!Array.isArray(S.cb))?S.cb:{};
+Object.keys(S.cb).forEach(k=>{const v=+S.cb[k];if(!CATS.some(c=>c[0]===k)||!(v>0)||!Number.isFinite(v))delete S.cb[k];else S.cb[k]=v});
+S.rm=(Array.isArray(S.rm)?S.rm:[]).filter(x=>x&&typeof x==='object'&&typeof x.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&Number.isFinite(+x.sar)&&+x.sar>0&&Number.isFinite(+x.rate)&&+x.rate>0&&Number.isFinite(+x.inr)).slice(-500).map(x=>({id:Number.isFinite(+x.id)?+x.id:Date.now(),d:x.d,sar:+x.sar,rate:+x.rate,fee:Number.isFinite(+x.fee)&&+x.fee>=0?+x.fee:0,inr:+x.inr,n:String(x.n||'').slice(0,60)}));
+S.nt=(S.nt&&typeof S.nt==='object')?{on:!!S.nt.on,h:Math.min(23,Math.max(0,parseInt(S.nt.h,10)||0)),m:Math.min(59,Math.max(0,parseInt(S.nt.m,10)||0))}:{on:false,h:9,m:0};
+S.r18=!!S.r18;
+S.lastBk=/^\d{4}-\d{2}-\d{2}$/.test(String(S.lastBk||''))?S.lastBk:'';
 
 const save=()=>{try{localStorage.setItem('mm',JSON.stringify(S))}catch(_){}};
 const pad=n=>String(n).padStart(2,'0');
@@ -397,6 +495,15 @@ function today(){
   $('dlab').textContent=(k===ds(new Date())?(S.ui==='ta'?'இன்று, ':'Today, '):'')+day.getDate()+' '+MN[day.getMonth()]+' '+day.getFullYear();
   $('dtot').textContent=inr(t);
   $('dsar').textContent=sar(t)+' at ₹'+S.fx+' per SAR'+(ti>0?' • +'+inr(ti)+' inc':'');
+  // month-to-date stats in the hero
+  const mkey=k.slice(0,7),nowD=new Date(),curKey=monKey(nowD),mSp=sum(S.e.filter(x=>x.d.startsWith(mkey)&&x.t!=='inc'));
+  const dIM=new Date(day.getFullYear(),day.getMonth()+1,0).getDate(),elapsed=mkey===curKey?nowD.getDate():(mkey<curKey?dIM:1);
+  let s2,s3;
+  if(S.bud>0){
+    const left=S.bud-mSp;s2=[LT('Budget left','மீதம்'),(left<0?'-':'')+inr(Math.abs(left))];
+    s3=(mkey===curKey&&left>0)?[LT('Left / day','நாளுக்கு'),inr(left/Math.max(1,dIM-nowD.getDate()+1))]:[LT('Avg / day','சராசரி/நாள்'),inr(mSp/Math.max(1,elapsed))];
+  }else{s2=[LT('Budget','பட்ஜெட்'),LT('Not set','இல்லை')];s3=[LT('Avg / day','சராசரி/நாள்'),inr(mSp/Math.max(1,elapsed))]}
+  $('tstats').innerHTML=[[LT('This month','இந்த மாதம்'),inr(mSp)],s2,s3].map(a=>`<div class="stat"><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');
 
   $('qchips').innerHTML=S.quick.map((q,i)=>`<button type="button" class="qchip" data-q="${i}">+${q.u==='SAR'?'SAR ':'₹'}${Number(q.a)||0} ${esc(q.n)}</button>`).join('')+`<button type="button" class="qadd" id="saveQuick">+ Save preset</button>`;
   $('chips').innerHTML=CATS.filter(c=>etype==='inc'?c[0]==='sal'||c[0]==='other':c[0]!=='sal').map(c=>`<button type="button" class="chip${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]} ${cname(c)}</button>`).join('');
@@ -406,7 +513,8 @@ function today(){
     const isInc=x.t==='inc';
     const safeId=String(x.id).replace(/[^a-zA-Z0-9_-]/g,'');
     return `<div class="item${isInc?' inc':''}"><span>${c[1]}</span><div class="t"><b style="color:${isInc?'var(--jade)':'var(--ink)'}">${isInc?'+':''}${inr(x.a)}</b>${x.u==='SAR'?' <span class="mu">(SAR '+esc(x.o)+')</span>':''}<br><span class="mu">${cname(c)}${x.n?': '+esc(x.n):''}</span></div><div class="act"><button type="button" class="ed" data-ed="${safeId}">✎</button><button type="button" class="x" data-del="${safeId}">✕</button></div></div>`;
-  }).join(''):`<div class="card mu">${S.ui==='ta'?'இந்த நாளில் பதிவுகள் இல்லை. மேலே சேர்க்கவும்.':'No entries on this day. Add the first one above.'}</div>`;
+  }).join(''):`<div class="card empty"><span class="em">🧾</span><b>${LT('No entries on this day','இந்த நாளில் பதிவுகள் இல்லை')}</b>${LT('Tap a preset above, type an amount, or use the mic 🎤.','மேலே உள்ள ப்ரீசெட்டை தட்டவும், தொகை உள்ளிடவும் அல்லது மைக் 🎤 பயன்படுத்தவும்.')}</div>`;
+  renderToday2();
 }
 
 function month(){
@@ -431,11 +539,11 @@ function month(){
   $('bbar').style.background=S.bud>0&&t>S.bud?'var(--rose)':'var(--jade)';
   $('bnote').textContent=S.bud>0?(t>S.bud?inr(t-S.bud)+' over budget':inr(S.bud-t)+' left this month'):'Set a budget to track it.';
 
-  const by={};expL.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);const mx=Math.max(1,...Object.values(by));
-  $('cats').innerHTML=Object.keys(by).length?CATS.filter(c=>by[c[0]]).sort((a,b)=>by[b[0]]-by[a[0]]).map(c=>`<div class="cr"><span>${c[1]} ${cname(c)}</span><div class="bar"><i style="width:${by[c[0]]/mx*100}%"></i></div><b>${inr(by[c[0]])}</b></div>`).join(''):'<div class="mu">Nothing spent yet.</div>';
+  const by={};expL.forEach(x=>by[x.c]=(by[x.c]||0)+(+x.a||0));const mx=Math.max(1,...Object.values(by));
+  renderCats(by,mx,t);
 
   const w=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);w.push([d.getDate(),sum(S.e.filter(x=>x.d===ds(d)&&x.t!=='inc'))])}
-  const wm=Math.max(1,...w.map(x=>x[1]));$('wk').innerHTML=w.map(x=>`<div><i style="height:${Math.round(x[1]/wm*70)}px"></i>${x[0]}</div>`).join('');
+  const wm=Math.max(1,...w.map(x=>x[1]));$('wk').innerHTML=w.map(x=>`<div><i style="height:${Math.round(x[1]/wm*70)}px"></i>${x[0]}</div>`).join('');renderTrend();
 
   const curF=$('fcat').value||'all';
   $('fcat').innerHTML=`<option value="all">All</option>`+CATS.map(c=>`<option value="${c[0]}"${curF===c[0]?' selected':''}>${c[1]} ${cname(c)}</option>`).join('');
@@ -468,7 +576,7 @@ function plan(){
   const emi=P>0?(P*lr*Math.pow(1+lr,tm))/(Math.pow(1+lr,tm)-1):0;
   $('emiBox').innerHTML=`<b>SBI Loan EMI Estimator (@ 10.5% p.a.)</b><div class="g2" style="margin-top:6px"><div><span class="mu">Monthly EMI</span><br><b>${inr(emi)}</b> <span class="mu">(${sar(emi)})</span></div><div><span class="mu">Total Payable (${tm}m)</span><br><b>${inr(emi*tm)}</b></div></div>`;
 
-  $('rlist').innerHTML=S.rec.length?S.rec.map((r,idx)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln);font-size:13px"><div><b>${esc(r.name)}</b> <span class="mu">(Day ${Number(r.day)||18})</span><br><b>${inr(r.amt)}</b></div><div style="display:flex;gap:6px"><button type="button" class="chip" data-rpost="${idx}">+ Log</button><button type="button" class="x" data-rdel="${idx}">✕</button></div></div>`).join(''):'<div class="mu">No recurring bills added yet.</div>';
+  renderRec();
 
   let h='';
   for(let i=0;i<Math.min(n,48);i++){
@@ -537,7 +645,7 @@ async function fetchLiveSarRate(){
   $('fxs').innerHTML='Live API unavailable right now. Enter rate manually above (~24.69) <span class="badge">v1.5</span>';
 }
 
-function fxr(){
+function fxr(){try{renderQconv()}catch(_){}
   $('fxv').textContent='₹'+S.fx+' per SAR';$('fx').value=S.fx;
   $('csar').value='100';$('cinr').value=(100*S.fx).toFixed(2);
   if(S.fxs)$('fxs').innerHTML='Live rate from '+esc(S.fxs)+', checked '+esc(S.fxd||'')+' <span class="badge">v1.5</span>';
@@ -594,9 +702,9 @@ async function checkForUpdate(){
   }finally{clearTimeout(timer);}
 }
 
-const all=()=>{applyTheme();applyI18n();today();month();plan();fxr()};
+const all=()=>{applyTheme();applyI18n();today();month();plan();fxr();renderRemit();renderCbBox();renderSettings();rmPrev()};
 
-$('gearBtn').onclick=()=>{$('setSheet').hidden=false};
+$('gearBtn').onclick=()=>{renderSettings();$('setSheet').hidden=false};
 $('closeSet').onclick=()=>{$('setSheet').hidden=true};
 $('setSheet').onclick=e=>{if(e.target===$('setSheet'))$('setSheet').hidden=true};
 $('setThemeBtn').onclick=()=>{S.dark=!S.dark;save();applyTheme()};
@@ -628,20 +736,6 @@ $('qchips').onclick=e=>{
   cat=CATS.some(c=>c[0]===q.c)?q.c:'other';
   $('amt').value=Number(q.a)||'';$('note').value=String(q.n||'').slice(0,160);
   updateAddBtn();today();
-};
-
-$('radd').onclick=()=>{
-  const name=$('rname').value.trim().slice(0,80),amt=parseFloat($('ramt').value),d=Math.min(31,Math.max(1,parseInt($('rday').value,10)||18));
-  if(!name||!(amt>0&&Number.isFinite(amt)))return;
-  S.rec.push({name,amt,day:d});save();$('rname').value='';$('ramt').value='';$('rday').value='';plan();
-};
-$('rlist').onclick=e=>{
-  const del=e.target.closest('[data-rdel]');if(del){S.rec.splice(+del.dataset.rdel,1);save();plan();return;}
-  const post=e.target.closest('[data-rpost]');if(post){
-    const r=S.rec[+post.dataset.rpost];if(!r)return;
-    S.e.push({id:Date.now(),d:ds(day),t:'exp',a:+r.amt,o:+r.amt,u:'INR',c:'bill',n:String(r.name||'').slice(0,160)});
-    save();today();month();alert('Logged '+inr(r.amt)+' for '+r.name);
-  }
 };
 
 $('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&CATS.some(c=>c[0]===b.dataset.c)){cat=b.dataset.c;today()}};
@@ -715,39 +809,7 @@ $('g24inr').onchange=()=>{const v=parseFloat($('g24inr').value);if(Number.isFini
 $('ggrams').oninput=goldView;
 $('gkarat').onchange=goldView;
 
-$('rem').onchange=()=>{
-  if(window.Android&&typeof Android.setReminder==='function'){
-    try{Android.setReminder(!!$('rem').checked);return;}catch(_){}
-  }
-  $('rem').checked=false;alert('Reminders work inside the app.');
-};
-window.onRem=on=>{$('rem').checked=!!on};
-if(window.Android&&typeof Android.reminderOn==='function'){
-  try{$('rem').checked=!!Android.reminderOn();}catch(_){}
-}
 $('lang').value=S.lang;$('lang').onchange=()=>{S.lang=$('lang').value==='en-IN'?'en-IN':'ta-IN';save()};
-$('mic').onclick=()=>{
-  if(window.Android&&typeof Android.listen==='function'){
-    try{Android.listen(S.lang);return;}catch(_){}
-  }
-  alert('Voice input works inside the app.');
-};
-window.onVoice=t=>{
-  const txt=String(t||'').slice(0,160);
-  const m=txt.match(/\d+(?:\.\d+)?/);if(m)$('amt').value=m[0];
-  cur=/riyal|\bsar\b|ரியால்/i.test(txt)?'SAR':'INR';$('cu').textContent=cur==='INR'?'₹':'SAR';
-  for(const k of Object.keys(KW))if(KW[k].test(txt)){cat=k;break}
-  if(cat==='sal'){etype='inc';$('type-inc').classList.add('on');$('type-exp').classList.remove('on');}
-  $('note').value=txt;updateAddBtn();today();
-};
-$('say').onclick=()=>{
-  const L=S.e.filter(x=>x.d===ds(new Date())&&x.t!=='inc'),t=Math.round(sum(L));
-  const s=S.lang==='ta-IN'?'இன்னைக்கு மொத்த செலவு '+t+' ரூபாய். '+L.length+' பதிவுகள்.':'Today you spent '+t+' rupees in '+L.length+' entries.';
-  if(window.Android&&typeof Android.speak==='function'){
-    try{Android.speak(s,S.lang);return;}catch(_){}
-  }
-  alert(s);
-};
 /* ---------- Backup, CSV export and restore ---------- */
 // In the Android app (Capacitor) the native layer injects Capacitor.Plugins.Filesystem / .Share.
 // In a normal browser they do not exist, and the older fallbacks below are used.
@@ -764,6 +826,7 @@ const isCancel=e=>/cancel/i.test(String((e&&e.message)||e||''));
 async function shareTextFile(name,text,title){
   const FS=capPlugin('Filesystem'),SH=capPlugin('Share');
   if(!FS||!SH)return false;
+  lockGraceUntil=Date.now()+120000;
   try{ // remove files from earlier exports so old finance data does not pile up in cache
     const old=await FS.readdir({path:'shared',directory:'CACHE'});
     for(const x of (old&&old.files)||[]){
@@ -777,15 +840,15 @@ async function shareTextFile(name,text,title){
 $('exp').onclick=async()=>{
   const j=JSON.stringify(S);
   try{
-    if(await shareTextFile('ManiMoney-backup-'+ds(new Date())+'.json',j,'Save or send your backup'))return;
+    if(await shareTextFile('ManiMoney-backup-'+ds(new Date())+'.json',j,'Save or send your backup')){markBackup();return;}
   }catch(e){
     if(isCancel(e))return;
   }
   if(window.Android&&typeof Android.share==='function'){
-    try{Android.share(j);return;}catch(_){}
+    try{Android.share(j);markBackup();return;}catch(_){}
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(j).then(()=>alert('Backup copied to clipboard!')).catch(()=>alert('Copy failed.'));
+    navigator.clipboard.writeText(j).then(()=>{markBackup();alert('Backup copied to clipboard!')}).catch(()=>alert('Copy failed.'));
   }else{
     alert('Could not create a backup on this device.');
   }
@@ -816,7 +879,7 @@ function restoreFromText(txt){
   }catch(_){alert('That backup is not valid.')}
 }
 $('imp').onclick=()=>restoreFromText($('impt').value);
-$('impf').onclick=()=>$('impfile').click();
+$('impf').onclick=()=>{lockGraceUntil=Date.now()+120000;$('impfile').click()};
 $('impfile').onchange=()=>{
   const inp=$('impfile'),f=inp.files&&inp.files[0];
   if(!f)return;
@@ -826,7 +889,393 @@ $('impfile').onchange=()=>{
   r.onerror=()=>{inp.value='';alert('Could not read that file.');};
   r.readAsText(f);
 };
+/* ======================= Batch 3: bills, reminders, charts, remittance, voice, app lock ======================= */
+Object.assign(I18N.en,{secApp:'Appearance',secBk:'Backup & Export',secRem:'Reminders & voice',secSec:'Security',secUpd:'App update',ntT:'Bill reminders',ntS:'A notification on the due day of each recurring bill (Plan tab)',ntTimeT:'Reminder time',lockT:'App lock',lockAfterT:'Auto-lock',lockAfterS:'Ask for the PIN after leaving the app for',bioT:'Fingerprint',bioS:'Unlock with your fingerprint instead of typing the PIN',pinChgT:'Change PIN',pinChgB:'Change',cbSum:'Set category limits',trendT:'Last 6 months',qcT:'Quick convert',rmT:'Remittance log',rmS:'Track money sent from Saudi: the rate you got and the fee you paid.',rmDate:'Date',rmSar:'SAR sent',rmRate:'Rate got (₹ per SAR)',rmFee:'Fee (SAR)',rmInc:'Also add the ₹ received as an income entry',rmAdd:'Save remittance'});
+Object.assign(I18N.ta,{secApp:'தோற்றம்',secBk:'காப்பு & ஏற்றுமதி',secRem:'நினைவூட்டல் & குரல்',secSec:'பாதுகாப்பு',secUpd:'ஆப் புதுப்பிப்பு',ntT:'பில் நினைவூட்டல்',ntS:'ஒவ்வொரு தொடர் பில்லின் தேதியிலும் அறிவிப்பு (Plan டேப்)',ntTimeT:'நினைவூட்டல் நேரம்',lockT:'ஆப் லாக்',lockAfterT:'தானியங்கி லாக்',lockAfterS:'ஆப்பை விட்டு சென்ற பின் PIN கேட்கும் நேரம்',bioT:'கைரேகை',bioS:'PIN க்கு பதிலாக கைரேகையால் திற',pinChgT:'PIN மாற்று',pinChgB:'மாற்று',cbSum:'வகை வரம்புகளை அமை',trendT:'கடந்த 6 மாதங்கள்',qcT:'விரைவு மாற்றம்',rmT:'பணம் அனுப்பிய பதிவு',rmS:'சவுதியிலிருந்து அனுப்பிய பணம்: கிடைத்த விகிதம் மற்றும் கட்டணம்.',rmDate:'தேதி',rmSar:'அனுப்பிய SAR',rmRate:'கிடைத்த விகிதம் (₹/SAR)',rmFee:'கட்டணம் (SAR)',rmInc:'பெற்ற ₹ ஐ வரவாகவும் சேர்',rmAdd:'பதிவு சேமி'});
+
+const LT=(en,ta)=>S.ui==='ta'?ta:en;
+const monKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const fmtD=s=>{const p=String(s||'').split('-');return p.length===3?(+p[2])+' '+MN[(+p[1]||1)-1]+' '+p[0]:''};
+const goTab=n=>{try{showTab(n)}catch(_){}};
+let lockGraceUntil=0,toastT=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},2600)}
+const short=n=>{n=+n||0;return n>=1e5?(n/1e5).toFixed(n>=1e6?0:1)+'L':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n))};
+const PAL=['#D99A1E','#1F7A5C','#3B82F6','#B3382C','#8B5CF6','#0EA5A4','#F97316','#64748B','#EC4899','#84CC16'];
+const catColor=id=>PAL[Math.max(0,CATS.findIndex(c=>c[0]===id))%PAL.length];
+const markBackup=()=>{S.lastBk=ds(new Date());save();try{renderSettings()}catch(_){}};
+
+/* ---------- recurring bills: due dates, auto-log ---------- */
+const dim=(y,m)=>new Date(y,m+1,0).getDate();
+const dueDateFor=(r,base)=>{const y=base.getFullYear(),m=base.getMonth();return new Date(y,m,Math.min(Math.max(1,+r.day||1),dim(y,m)))};
+function billState(now){
+  const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),key=monKey(t0),due=[],up=[];
+  S.rec.forEach((r,i)=>{
+    const dd=dueDateFor(r,t0);
+    if(r.lm!==key){
+      if(dd<=t0)due.push({i,r,date:dd});
+      else up.push({i,r,date:dd,days:Math.round((dd-t0)/864e5)});
+    }else{
+      const nd=dueDateFor(r,new Date(t0.getFullYear(),t0.getMonth()+1,1));
+      up.push({i,r,date:nd,days:Math.round((nd-t0)/864e5)});
+    }
+  });
+  up.sort((a,b)=>a.days-b.days);
+  return{due,up};
+}
+function logBill(i,date){
+  const r=S.rec[i];if(!r)return false;
+  S.e.push({id:Date.now()+i,d:ds(date),t:'exp',a:+r.amt,o:+r.amt,u:'INR',c:'bill',n:String(r.name||'').slice(0,160)});
+  r.lm=monKey(date);return true;
+}
+function autoLogBills(){
+  const names=[];
+  billState(new Date()).due.forEach(x=>{if(x.r.auto&&logBill(x.i,x.date))names.push(x.r.name)});
+  if(names.length){save();toast(LT('Auto-logged: ','தானாக பதிவு: ')+names.join(', '))}
+  return names.length;
+}
+
+/* ---------- Today tab: due bills, coming up, this week ---------- */
+function renderToday2(){
+  const st=billState(new Date()),dueL=st.due.filter(x=>!x.r.auto);
+  $('dueCard').innerHTML=dueL.length?`<div class="card" style="border-color:var(--brass)"><b>${LT('Bills due','செலுத்த வேண்டிய பில்கள்')}</b>`+dueL.map(x=>`<div class="due"><div><b>${esc(x.r.name)}</b><br><span class="mu">${inr(x.r.amt)} · ${x.date.getDate()} ${MN[x.date.getMonth()]}</span></div><div style="display:flex;gap:6px"><button type="button" class="chip" data-dlog="${x.i}">${LT('Log','பதிவு')}</button><button type="button" class="chip" data-dskip="${x.i}">${LT('Skip','தவிர்')}</button></div></div>`).join('')+`</div>`:'';
+  let h='';
+  if(!S.rec.length){
+    h=`<div class="card empty"><span class="em">🔔</span><b>${LT('No bills added yet','பில்கள் எதுவும் இல்லை')}</b>${LT('Add rent, EMI or recharge in the Plan tab and get a reminder on the due day.','Plan டேபில் வாடகை, EMI சேர்த்தால் தேதியில் நினைவூட்டல் வரும்.')}<br><button type="button" class="chip" id="goPlan">${LT('Add a bill','பில் சேர்')}</button></div>`;
+  }else{
+    const up=st.up.filter(x=>x.days<=14).slice(0,4);
+    if(up.length)h+=`<div class="card"><b>${LT('Coming up','வரவிருப்பவை')}</b>`+up.map(x=>`<div class="due"><div><b>${esc(x.r.name)}</b> <span class="mu">${inr(x.r.amt)}</span></div><span class="tag${x.days<=3?' soon':''}">${x.days===0?LT('today','இன்று'):x.days===1?LT('tomorrow','நாளை'):LT('in '+x.days+' days',x.days+' நாட்களில்')}</span></div>`).join('')+`</div>`;
+  }
+  const w=[],dn=['S','M','T','W','T','F','S'];let wt=0;
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=sum(S.e.filter(x=>x.d===ds(d)&&x.t!=='inc'));wt+=v;w.push([dn[d.getDay()],v])}
+  const wm=Math.max(1,...w.map(x=>x[1]));
+  h+=`<div class="card"><div class="nav"><b>${LT('This week','இந்த வாரம்')}</b><span class="mu">${inr(wt)}</span></div><div class="wk" style="height:84px">${w.map(x=>`<div><i style="height:${Math.round(x[1]/wm*56)}px"></i>${x[0]}</div>`).join('')}</div></div>`;
+  $('upCard').innerHTML=h;
+}
+$('dueCard').onclick=e=>{
+  const l=e.target.closest('[data-dlog]'),k=e.target.closest('[data-dskip]');
+  if(l){const i=+l.dataset.dlog,r=S.rec[i];if(r&&logBill(i,dueDateFor(r,new Date()))){save();today();month();toast(LT('Logged ','பதிவு: ')+inr(r.amt)+' · '+r.name)}}
+  if(k){const r=S.rec[+k.dataset.dskip];if(r){r.lm=monKey(new Date());save();today()}}
+};
+$('upCard').onclick=e=>{if(e.target.closest('#goPlan'))goTab('plan')};
+
+/* ---------- Month tab: donut, category limits, 6-month trend ---------- */
+function donutSvg(parts,tot){
+  const R=15.9155;let off=0;
+  return `<svg viewBox="0 0 42 42" role="img" aria-label="Spending by category"><circle cx="21" cy="21" r="${R}" fill="none" stroke="var(--ln)" stroke-width="6"/>`+
+    parts.map(p=>{const len=p.v/tot*100,s=`<circle cx="21" cy="21" r="${R}" fill="none" stroke="${p.color}" stroke-width="6" stroke-dasharray="${len.toFixed(3)} ${(100-len).toFixed(3)}" stroke-dashoffset="${(25-off).toFixed(3)}"/>`;off+=len;return s}).join('')+
+    `<text x="21" y="22.6" text-anchor="middle" font-size="5.2" font-weight="700" fill="var(--ink)">₹${short(tot)}</text></svg>`;
+}
+function renderCats(by,mx,total){
+  const keys=CATS.filter(c=>by[c[0]]>0).sort((a,b)=>by[b[0]]-by[a[0]]);
+  if(!keys.length){
+    $('donut').innerHTML='';
+    $('cats').innerHTML=`<div class="empty"><span class="em">📊</span><b>${LT('Nothing spent yet','இன்னும் செலவு இல்லை')}</b>${LT('Your category chart appears here once you add an expense.','செலவு சேர்த்ததும் வகை வாரியான வரைபடம் இங்கே தெரியும்.')}<br><button type="button" class="chip" id="goToday">${LT('Add an entry','பதிவு சேர்')}</button></div>`;
+    return;
+  }
+  $('donut').innerHTML=`<div class="donut">${donutSvg(keys.map(c=>({v:by[c[0]],color:catColor(c[0])})),total)}<div class="legend">`+keys.slice(0,6).map(c=>`<div><i style="background:${catColor(c[0])}"></i><span>${c[1]} ${cname(c)}</span><b>${Math.round(by[c[0]]/total*100)}%</b></div>`).join('')+(keys.length>6?`<div><span class="mu">+${keys.length-6} ${LT('more','மேலும்')}</span></div>`:'')+`</div></div>`;
+  $('cats').innerHTML=keys.map(c=>{
+    const v=by[c[0]],lim=S.cb[c[0]],pct=lim?v/lim*100:v/mx*100,col=lim?(pct>100?'var(--rose)':pct>=80?'var(--brass)':'var(--jade)'):'';
+    return `<div class="cr"><span>${c[1]} ${cname(c)}</span><div class="bar"><i style="width:${Math.min(100,pct)}%${col?';background:'+col:''}"></i></div><b>${inr(v)}</b></div>`+
+      (lim?`<div class="mu" style="margin:-4px 0 6px;font-size:11px">${v>lim?LT('Over by','மிகை')+' '+inr(v-lim):inr(lim-v)+' '+LT('left of','மீதம், வரம்பு')+' '+inr(lim)}</div>`:'');
+  }).join('');
+}
+function renderCbBox(){
+  $('cbBox').innerHTML=CATS.filter(c=>c[0]!=='sal').map(c=>`<label class="cr" style="display:flex"><span style="width:132px;white-space:nowrap">${c[1]} ${cname(c)}</span><input type="number" inputmode="numeric" min="0" data-cb="${c[0]}" value="${S.cb[c[0]]||''}" placeholder="₹ / ${LT('month','மாதம்')}"></label>`).join('')+`<div class="mu" style="margin-top:6px">${LT('Leave empty for no limit. Bars turn amber at 80% and red when over.','காலியாக விட்டால் வரம்பு இல்லை. 80% ஆனால் மஞ்சள், மிகையானால் சிவப்பு.')}</div>`;
+}
+$('cbBox').onchange=e=>{
+  const i=e.target.closest('[data-cb]');if(!i)return;
+  const v=parseFloat(i.value);
+  if(v>0&&Number.isFinite(v))S.cb[i.dataset.cb]=v;else delete S.cb[i.dataset.cb];
+  save();month();
+};
+function renderTrend(){
+  const out=[];
+  for(let i=5;i>=0;i--){const d=new Date(mon.getFullYear(),mon.getMonth()-i,1),p=monKey(d),Lm=S.e.filter(x=>x.d.startsWith(p));out.push([MN[d.getMonth()],sum(Lm.filter(x=>x.t==='inc')),sum(Lm.filter(x=>x.t!=='inc'))])}
+  const mx=Math.max(1,...out.map(o=>Math.max(o[1],o[2])));
+  $('trend').innerHTML=out.some(o=>o[1]||o[2])?out.map(o=>`<div><div class="pr"><i class="i-inc" style="height:${Math.round(o[1]/mx*80)}px"></i><i class="i-exp" style="height:${Math.round(o[2]/mx*80)}px"></i></div>${o[0]}</div>`).join(''):`<div class="mu" style="margin:auto">${LT('Your 6-month trend will appear here.','6 மாத போக்கு இங்கே தெரியும்.')}</div>`;
+  $('trendLeg').innerHTML=`<span style="color:var(--jade)">■</span> ${LT('Income','வரவு')} &nbsp; <span style="color:var(--brass)">■</span> ${LT('Expense','செலவு')}`;
+}
+$('cats').onclick=e=>{if(e.target.closest('#goToday'))goTab('today')};
+
+/* ---------- Plan tab: recurring bills ---------- */
+function renderRec(){
+  $('rpre').innerHTML=[['🏠','Rent','வாடகை'],['🏦','EMI','EMI'],['💡','Electricity','மின் கட்டணம்'],['📱','Mobile','மொபைல்'],['🌐','Internet','இணையம்'],['🛡️','Insurance','காப்பீடு']].map(a=>`<button type="button" class="chip" data-rp="${esc(LT(a[1],a[2]))}">${a[0]} ${LT(a[1],a[2])}</button>`).join('');
+  $('rlist').innerHTML=S.rec.length?S.rec.map((r,idx)=>`<div style="padding:8px 0;border-bottom:1px solid var(--ln);font-size:13px"><div style="display:flex;justify-content:space-between;align-items:center"><div><b>${esc(r.name)}</b> <span class="mu">(${LT('Day','தேதி')} ${Number(r.day)||18})</span><br><b>${inr(r.amt)}</b></div><div style="display:flex;gap:6px"><button type="button" class="chip" data-rpost="${idx}">+ ${LT('Log','பதிவு')}</button><button type="button" class="x" data-rdel="${idx}">✕</button></div></div><label class="mu" style="display:block;margin-top:4px"><input type="checkbox" data-rauto="${idx}" ${r.auto?'checked':''}> ${LT('Auto-log on the due day','தேதியில் தானாக பதிவு')}</label></div>`).join(''):`<div class="empty"><span class="em">🏠</span><b>${LT('No recurring bills yet','பில்கள் இல்லை')}</b>${LT('Tap a preset above, enter the amount and day, then Add.','மேலே ஒன்றை தட்டி, தொகை மற்றும் தேதி உள்ளிட்டு சேர்க்கவும்.')}</div>`;
+}
+$('rpre').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;$('rname').value=b.dataset.rp;$('ramt').focus()};
+$('radd').onclick=()=>{
+  const name=$('rname').value.trim().slice(0,80),amt=parseFloat($('ramt').value),d=Math.min(31,Math.max(1,parseInt($('rday').value,10)||18));
+  if(!name||!(amt>0&&Number.isFinite(amt)))return;
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const r={name,amt,day:d,auto:false,lm:''};
+  if(dueDateFor(r,t0)<t0)r.lm=monKey(t0); // already past this month: start tracking from next month
+  S.rec.push(r);save();$('rname').value='';$('ramt').value='';$('rday').value='';plan();today();syncReminders();
+};
+$('rlist').onclick=e=>{
+  const del=e.target.closest('[data-rdel]');
+  if(del){S.rec.splice(+del.dataset.rdel,1);save();plan();today();syncReminders();return;}
+  const post=e.target.closest('[data-rpost]');
+  if(post){
+    const i=+post.dataset.rpost,r=S.rec[i];if(!r)return;
+    if(logBill(i,new Date(day))){save();today();month();toast(LT('Logged ','பதிவு: ')+inr(r.amt)+' · '+r.name)}
+  }
+};
+$('rlist').onchange=e=>{
+  const a=e.target.closest('[data-rauto]');if(!a)return;
+  const r=S.rec[+a.dataset.rauto];if(!r)return;
+  r.auto=!!a.checked;save();
+  if(r.auto&&autoLogBills()){today();month();plan()}
+};
+
+/* ---------- SAR/INR tab: quick convert and remittance log ---------- */
+function renderQconv(){
+  $('qconv').innerHTML=[10,50,100,500,1000,5000].map(n=>`<div class="qc"><span>SAR ${n.toLocaleString('en-IN')}</span><b>₹${Math.round(n*S.fx).toLocaleString('en-IN')}</b></div>`).join('');
+}
+function rmPrev(){
+  const a=parseFloat($('rmsar').value)||0,rate=parseFloat($('rmrate').value)||S.fx,fee=parseFloat($('rmfee').value)||0;
+  $('rmprev').textContent=a>0?LT('You receive','கிடைக்கும்')+' ₹'+Math.round(a*rate).toLocaleString('en-IN')+' · '+LT('total cost','மொத்த செலவு')+' SAR '+(a+fee).toFixed(2)+' · '+LT('effective','பயனுள்ள')+' ₹'+(a*rate/(a+fee)).toFixed(2)+'/SAR':'';
+}
+function renderRemit(){
+  if(!$('rmd').value)$('rmd').value=ds(new Date());
+  $('rmrate').placeholder=String(S.fx);
+  const R=S.rm;
+  if(!R.length){
+    $('rmSub').textContent='';
+    $('rmSum').innerHTML=`<div class="empty" style="padding:10px 0"><span class="em">✈️</span>${LT('No remittances yet. Save your first one below.','இன்னும் பதிவுகள் இல்லை. கீழே முதலாவதை சேமிக்கவும்.')}</div>`;
+    $('rmlist').innerHTML='';return;
+  }
+  const tS=R.reduce((s,x)=>s+ +x.sar,0),tF=R.reduce((s,x)=>s+(+x.fee||0),0),tI=R.reduce((s,x)=>s+ +x.inr,0);
+  const avg=tI/tS,best=R.reduce((b,x)=>+x.rate>+b.rate?x:b,R[0]),diff=avg-S.fx;
+  $('rmSub').textContent=R.length+' '+LT('sent','பதிவுகள்');
+  $('rmSum').innerHTML=`<div class="g2"><div class="qc" style="display:block"><span class="mu">${LT('Total sent','மொத்தம் அனுப்பியது')}</span><br><b>SAR ${tS.toFixed(2)}</b></div><div class="qc" style="display:block"><span class="mu">${LT('Received','பெற்றது')}</span><br><b>₹${Math.round(tI).toLocaleString('en-IN')}</b></div><div class="qc" style="display:block"><span class="mu">${LT('Average rate','சராசரி விகிதம்')}</span><br><b>₹${avg.toFixed(2)}</b> <span class="mu">(${diff>=0?'+':''}${diff.toFixed(2)} ${LT('vs now','இப்போது')})</span></div><div class="qc" style="display:block"><span class="mu">${LT('Fees paid','கட்டணம்')}</span><br><b>SAR ${tF.toFixed(2)}</b></div></div><div class="mu" style="margin-top:6px">${LT('Best rate','சிறந்த விகிதம்')}: ₹${(+best.rate).toFixed(2)} · ${fmtD(best.d)}</div>`;
+  $('rmlist').innerHTML=R.slice().reverse().slice(0,10).map(x=>`<div class="due"><div><b>SAR ${(+x.sar).toFixed(2)}</b> → <b>₹${Math.round(x.inr).toLocaleString('en-IN')}</b><br><span class="mu">${fmtD(x.d)} · ₹${(+x.rate).toFixed(2)}${+x.fee?' · '+LT('fee','கட்டணம்')+' SAR '+(+x.fee).toFixed(2):''}${x.n?' · '+esc(x.n):''}</span></div><button type="button" class="x" data-rmdel="${esc(String(x.id).replace(/[^0-9]/g,''))}">✕</button></div>`).join('');
+}
+['rmsar','rmrate','rmfee'].forEach(id=>{$(id).oninput=rmPrev});
+$('rmadd').onclick=()=>{
+  const a=parseFloat($('rmsar').value),rate=parseFloat($('rmrate').value)||S.fx,fee=parseFloat($('rmfee').value)||0;
+  if(!(a>0&&Number.isFinite(a))){$('rmsar').focus();return}
+  if(!(rate>0&&rate<10000)||!(fee>=0))return;
+  const d=$('rmd').value||ds(new Date()),n=$('rmn').value.trim().slice(0,60),got=+(a*rate).toFixed(2);
+  let id=Date.now();while(S.rm.some(x=>+x.id===id)||S.e.some(x=>+x.id===id+1))id+=2;
+  S.rm.push({id,d,sar:a,rate,fee,inr:got,n});
+  S.rm.sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:x.id-y.id);
+  if($('rminc').checked)S.e.push({id:id+1,d,t:'inc',a:got,o:got,u:'INR',c:'other',n:('Remittance'+(n?': '+n:'')).slice(0,160)});
+  save();
+  ['rmsar','rmrate','rmfee','rmn'].forEach(k=>{$(k).value=''});$('rminc').checked=false;
+  renderRemit();rmPrev();today();month();
+  toast(LT('Saved: SAR ','சேமிக்கப்பட்டது: SAR ')+a.toFixed(2)+' → ₹'+Math.round(got).toLocaleString('en-IN'));
+};
+$('rmlist').onclick=e=>{
+  const b=e.target.closest('[data-rmdel]');if(!b)return;
+  if(!confirm(LT('Delete this remittance?','இந்த பதிவை நீக்கவா?')))return;
+  S.rm=S.rm.filter(x=>String(x.id).replace(/[^0-9]/g,'')!==b.dataset.rmdel);save();renderRemit();
+};
+
+/* ---------- bill reminders (Android local notifications) ---------- */
+async function ensureNotifPerm(){
+  const p=capPlugin('LocalNotifications');if(!p)return false;
+  lockGraceUntil=Date.now()+120000;
+  let r=await p.checkPermissions();
+  if(!r||r.display!=='granted')r=await p.requestPermissions();
+  return !!r&&r.display==='granted';
+}
+async function syncReminders(){
+  const p=capPlugin('LocalNotifications');if(!p)return;
+  try{
+    const want=[];
+    if(S.r18)want.push({id:1,title:'Mani Money',body:LT('Monthly reminder: update your entries and check your bills.','மாதாந்திர நினைவூட்டல்: பதிவுகளையும் பில்களையும் பாருங்கள்.'),schedule:{on:{day:18,hour:19,minute:0,second:0},allowWhileIdle:true}});
+    if(S.nt.on)S.rec.slice(0,99).forEach((r,i)=>want.push({id:1000+i,title:LT('Bill due today','இன்று பில் தேதி'),body:r.name+' · '+inr(r.amt),schedule:{on:{day:Math.min(28,Math.max(1,+r.day||1)),hour:S.nt.h,minute:S.nt.m,second:0},allowWhileIdle:true}}));
+    const pend=await p.getPending();
+    const mine=((pend&&pend.notifications)||[]).filter(n=>n.id===1||(n.id>=1000&&n.id<1100)).map(n=>({id:n.id}));
+    if(mine.length)await p.cancel({notifications:mine});
+    if(!want.length)return;
+    const perm=await p.checkPermissions();
+    if(!perm||perm.display!=='granted')return;
+    try{await p.createChannel({id:'bills',name:'Bill reminders',description:'Due-day reminders',importance:4,visibility:1})}catch(_){}
+    want.forEach(n=>{n.channelId='bills'});
+    await p.schedule({notifications:want});
+  }catch(_){}
+}
+const permMsg=()=>LT('Notifications are off. Allow them in Android Settings > Apps > Mani Money > Notifications.','அறிவிப்புகள் அணைக்கப்பட்டுள்ளன. Android Settings > Apps > Mani Money > Notifications இல் அனுமதிக்கவும்.');
+const noNative=()=>LT('Reminders work in the Android app.','நினைவூட்டல்கள் ஆண்ட்ராய்டு ஆப்பில் மட்டும் வேலை செய்யும்.');
+$('ntOn').onchange=async()=>{
+  if(!capPlugin('LocalNotifications')){$('ntOn').checked=false;alert(noNative());return}
+  if($('ntOn').checked){let ok=false;try{ok=await ensureNotifPerm()}catch(_){}if(!ok){$('ntOn').checked=false;alert(permMsg());return}}
+  S.nt.on=!!$('ntOn').checked;save();syncReminders();
+  toast(S.nt.on?LT('Bill reminders on','பில் நினைவூட்டல் இயக்கப்பட்டது'):LT('Bill reminders off','பில் நினைவூட்டல் நிறுத்தப்பட்டது'));
+};
+$('ntTime').onchange=()=>{const m=/^(\d{1,2}):(\d{2})$/.exec($('ntTime').value||'');if(!m)return;S.nt.h=Math.min(23,+m[1]);S.nt.m=Math.min(59,+m[2]);save();syncReminders()};
+$('rem').onchange=async()=>{
+  if(capPlugin('LocalNotifications')){
+    if($('rem').checked){let ok=false;try{ok=await ensureNotifPerm()}catch(_){}if(!ok){$('rem').checked=false;alert(permMsg());return}}
+    S.r18=!!$('rem').checked;save();syncReminders();return;
+  }
+  if(window.Android&&typeof Android.setReminder==='function'){try{Android.setReminder(!!$('rem').checked);return;}catch(_){}}
+  $('rem').checked=false;alert(noNative());
+};
+window.onRem=on=>{$('rem').checked=!!on};
+
+/* ---------- voice input ---------- */
+$('mic').onclick=async()=>{
+  const SR=capPlugin('SpeechRecognition');
+  if(SR){
+    lockGraceUntil=Date.now()+120000;
+    try{
+      const av=await SR.available();
+      if(av&&av.available===false){alert(LT('Speech recognition is not available on this phone.','இந்த போனில் குரல் அறிதல் இல்லை.'));return}
+      let pm=await SR.checkPermissions();
+      if(!pm||pm.speechRecognition!=='granted')pm=await SR.requestPermissions();
+      if(!pm||pm.speechRecognition!=='granted'){alert(LT('Microphone permission is off. Allow it in Android Settings > Apps > Mani Money > Permissions.','மைக் அனுமதி இல்லை. Android Settings > Apps > Mani Money > Permissions இல் அனுமதிக்கவும்.'));return}
+      const r=await SR.start({language:S.lang,maxResults:1,prompt:LT('Say the amount and what it was for','தொகையையும் எதற்கு என்பதையும் சொல்லுங்கள்'),popup:true,partialResults:false});
+      const t=r&&r.matches&&r.matches[0];
+      if(t)window.onVoice(t);else toast(LT('Did not catch that. Try again.','புரியவில்லை. மீண்டும் முயற்சிக்கவும்.'));
+    }catch(e){
+      const m=String((e&&e.message)||e||'');
+      if(m==='0'||isCancel(e))return;
+      if(/^\d+$/.test(m))toast(LT('Did not catch that. Try again.','புரியவில்லை. மீண்டும் முயற்சிக்கவும்.'));
+      else alert(LT('Voice input failed: ','குரல் உள்ளீடு தோல்வி: ')+m);
+    }
+    return;
+  }
+  if(window.Android&&typeof Android.listen==='function'){try{Android.listen(S.lang);return;}catch(_){}}
+  alert(LT('Voice input works in the Android app.','குரல் உள்ளீடு ஆண்ட்ராய்டு ஆப்பில் மட்டும் வேலை செய்யும்.'));
+};
+window.onVoice=t=>{
+  const txt=String(t||'').slice(0,160),num=txt.replace(/(\d),(\d{3})/g,'$1$2').match(/\d+(?:\.\d+)?/);
+  if(num)$('amt').value=num[0];
+  cur=/riyal|\bsar\b|ரியால்/i.test(txt)?'SAR':'INR';$('cu').textContent=cur==='INR'?'₹':'SAR';
+  let found=null;for(const k of Object.keys(KW))if(KW[k].test(txt)){found=k;break}
+  if(found){cat=found;etype=found==='sal'?'inc':'exp'}
+  $('type-exp').classList.toggle('on',etype==='exp');$('type-inc').classList.toggle('on',etype==='inc');
+  $('note').value=txt;updateAddBtn();today();
+};
+$('say').onclick=()=>{
+  const L2=S.e.filter(x=>x.d===ds(new Date())&&x.t!=='inc'),t=Math.round(sum(L2));
+  const s=S.lang==='ta-IN'?'இன்னைக்கு மொத்த செலவு '+t+' ரூபாய். '+L2.length+' பதிவுகள்.':'Today you spent '+t+' rupees in '+L2.length+' entries.';
+  if(window.Android&&typeof Android.speak==='function'){try{Android.speak(s,S.lang);return;}catch(_){}}
+  if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=S.lang;speechSynthesis.speak(u);return;}catch(_){}}
+  alert(s);
+};
+
+/* ---------- app lock: 4-digit PIN, optional fingerprint ---------- */
+const LK='mm_lock',root=document.documentElement;
+const lockCfg=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||'null');return(o&&o.h&&o.s)?o:null}catch(_){return null}};
+const lockSave=o=>{try{if(o)localStorage.setItem(LK,JSON.stringify(o));else localStorage.removeItem(LK)}catch(_){}};
+const toHex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
+function rndSalt(){const a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(_){for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256)}return toHex(a)}
+async function pinHash(pin,salt,mode){
+  if(mode!=='f'&&window.crypto&&crypto.subtle&&window.TextEncoder){
+    try{
+      const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+      return{m:'p',h:toHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))};
+    }catch(_){}
+  }
+  let h=0x811c9dc5>>>0;const t=salt+':'+pin;
+  for(let r=0;r<3000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+  return{m:'f',h:h.toString(16)};
+}
+let pinBuf='',lkMode='unlock',lkFirst='',lkCb=null,authBusy=false,hiddenAt=0,fails=0,coolUntil=0,lkBusy=false;
+const lkDraw=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))};
+const lkText=(t,s)=>{$('lkT').textContent=t;$('lkS').textContent=s||''};
+const lkShake=()=>{const d=$('lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+function showLock(mode,cb){
+  lkMode=mode;lkCb=cb||null;pinBuf='';lkFirst='';lkDraw();
+  const cfg=lockCfg(),T={
+    unlock:[LT('Enter PIN','PIN உள்ளிடவும்'),'Mani Money'],
+    new:[LT('Set a PIN','PIN அமைக்கவும்'),LT('Choose 4 digits','4 இலக்கங்களை தேர்வு செய்யவும்')],
+    confirm:[LT('Confirm PIN','PIN உறுதி செய்யவும்'),LT('Enter the same PIN again','அதே PIN ஐ மீண்டும் உள்ளிடவும்')],
+    verify:[LT('Enter current PIN','தற்போதைய PIN'),'']}[mode];
+  lkText(T[0],T[1]);
+  $('lkCancel').hidden=(mode==='unlock');
+  $('lkFp').hidden=!(mode==='unlock'&&cfg&&cfg.bio&&capPlugin('NativeBiometric'));
+  $('lkFp').textContent=LT('Use fingerprint','கைரேகை பயன்படுத்து');
+  $('lkForgot').hidden=(mode!=='unlock');$('lkForgot').textContent=LT('Forgot PIN?','PIN மறந்துவிட்டதா?');
+  root.classList.add('locked');
+}
+const hideLock=()=>{root.classList.remove('locked');pinBuf='';lkDraw()};
+async function lkSubmit(pin){
+  const cfg=lockCfg();
+  if(lkMode==='unlock'||lkMode==='verify'){
+    const r=await pinHash(pin,cfg.s,cfg.m);
+    if(r.h===cfg.h){fails=0;const cb=lkCb;hideLock();if(cb)cb();return}
+    fails++;pinBuf='';lkDraw();lkShake();
+    if(fails%5===0){coolUntil=Date.now()+30000*(fails/5);lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Wait a little and try again','சிறிது நேரம் காத்திருந்து முயற்சிக்கவும்'))}
+    else lkText(lkMode==='unlock'?LT('Enter PIN','PIN உள்ளிடவும்'):LT('Enter current PIN','தற்போதைய PIN'),LT('Wrong PIN','தவறான PIN'));
+    return;
+  }
+  if(lkMode==='new'){lkFirst=pin;pinBuf='';lkMode='confirm';lkDraw();lkText(LT('Confirm PIN','PIN உறுதி செய்யவும்'),LT('Enter the same PIN again','அதே PIN ஐ மீண்டும் உள்ளிடவும்'));return}
+  if(lkMode==='confirm'){
+    if(pin!==lkFirst){lkMode='new';pinBuf='';lkFirst='';lkDraw();lkShake();lkText(LT('Set a PIN','PIN அமைக்கவும்'),LT('The two PINs did not match. Try again.','இரண்டு PIN களும் பொருந்தவில்லை. மீண்டும் முயற்சிக்கவும்.'));return}
+    const salt=rndSalt(),r=await pinHash(pin,salt),old=lockCfg();
+    lockSave({v:1,s:salt,m:r.m,h:r.h,bio:old?old.bio:0,t:old&&old.t!=null?old.t:30});
+    const cb=lkCb;hideLock();renderSettings();toast(LT('App lock is on','ஆப் லாக் இயக்கப்பட்டது'));if(cb)cb();
+  }
+}
+$('lkPad').onclick=async e=>{
+  const b=e.target.closest('[data-k]');if(!b||lkBusy)return;
+  if(Date.now()<coolUntil){lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Wait ','காத்திருக்கவும் ')+Math.ceil((coolUntil-Date.now())/1000)+' s');return}
+  const k=b.dataset.k;
+  if(k==='del'){pinBuf=pinBuf.slice(0,-1);lkDraw();return}
+  if(pinBuf.length>=4)return;
+  pinBuf+=k;lkDraw();
+  if(pinBuf.length<4)return;
+  lkBusy=true;
+  try{await lkSubmit(pinBuf)}finally{lkBusy=false}
+};
+$('lkCancel').onclick=()=>hideLock();
+async function bioUnlock(){
+  const NB=capPlugin('NativeBiometric'),cfg=lockCfg();
+  if(!NB||!cfg||!cfg.bio||authBusy||!root.classList.contains('locked')||lkMode!=='unlock')return;
+  authBusy=true;
+  try{await NB.verifyIdentity({title:LT('Unlock Mani Money','Mani Money திற'),subtitle:LT('Use your fingerprint','கைரேகையை பயன்படுத்தவும்'),negativeButtonText:LT('Use PIN','PIN பயன்படுத்து'),useFallback:false,maxAttempts:3});fails=0;hideLock()}
+  catch(_){}
+  finally{setTimeout(()=>{authBusy=false},700)}
+}
+$('lkFp').onclick=bioUnlock;
+$('lkForgot').onclick=()=>{
+  if(!confirm(LT('Reset the app lock? This erases ALL data in the app (entries, plans, settings). You can restore from a backup file afterwards.','ஆப் லாக்கை மீட்டமைக்கவா? இது ஆப்பில் உள்ள அனைத்து தரவையும் அழிக்கும். பிறகு காப்பு கோப்பிலிருந்து மீட்டெடுக்கலாம்.')))return;
+  try{localStorage.removeItem('mm');localStorage.removeItem(LK)}catch(_){}
+  location.reload();
+};
+$('lockBtn').onclick=()=>{
+  if(!lockCfg()){showLock('new');return}
+  showLock('verify',()=>{lockSave(null);renderSettings();toast(LT('App lock is off','ஆப் லாக் நிறுத்தப்பட்டது'))});
+};
+$('pinChg').onclick=()=>showLock('verify',()=>showLock('new'));
+$('lockAfter').onchange=()=>{const c=lockCfg();if(c){c.t=+$('lockAfter').value;lockSave(c)}};
+$('bioOn').onchange=async()=>{
+  const NB=capPlugin('NativeBiometric'),c=lockCfg();
+  if(!NB||!c){$('bioOn').checked=false;return}
+  if($('bioOn').checked){
+    authBusy=true;
+    try{await NB.verifyIdentity({title:LT('Turn on fingerprint','கைரேகையை இயக்கு'),negativeButtonText:LT('Cancel','ரத்து'),useFallback:false,maxAttempts:3});c.bio=1;lockSave(c)}
+    catch(_){$('bioOn').checked=false;toast(LT('Fingerprint was not confirmed','கைரேகை உறுதியாகவில்லை'))}
+    finally{setTimeout(()=>{authBusy=false},700)}
+  }else{c.bio=0;lockSave(c)}
+};
+function renderSettings(){
+  $('bkLast').textContent=LT('Last backup','கடைசி காப்பு')+': '+(S.lastBk?fmtD(S.lastBk)+(S.lastBk===ds(new Date())?' ('+LT('today','இன்று')+')':''):LT('never','இல்லை'));
+  $('ntOn').checked=!!S.nt.on;$('ntTime').value=pad(S.nt.h)+':'+pad(S.nt.m);$('rem').checked=!!S.r18;$('lang').value=S.lang;
+  const c=lockCfg();
+  $('lockBtn').textContent=c?LT('Turn off','நிறுத்து'):LT('Set up','அமை');
+  $('lockSub').textContent=c?LT('On · asks for a 4-digit PIN','இயக்கத்தில் · 4 இலக்க PIN'):LT('Ask for a PIN when the app opens','ஆப் திறக்கும்போது PIN கேட்கும்');
+  $('lockOpts').hidden=!c;
+  if(c){$('lockAfter').value=String(c.t==null?30:c.t);$('bioOn').checked=!!c.bio}
+  const NB=capPlugin('NativeBiometric');
+  $('bioRow').hidden=!NB;
+  if(NB&&c){try{NB.isAvailable().then(r=>{$('bioRow').hidden=!(r&&r.isAvailable)}).catch(()=>{$('bioRow').hidden=true})}catch(_){}}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  const c=lockCfg();
+  if(c&&!authBusy&&!root.classList.contains('locked')&&Date.now()>lockGraceUntil&&(Date.now()-hiddenAt)/1000>=(c.t==null?30:c.t)){showLock('unlock');setTimeout(bioUnlock,250)}
+  try{if(autoLogBills())month();today()}catch(_){}
+  syncReminders();
+});
+if(lockCfg()){showLock('unlock');setTimeout(bioUnlock,350)}
+
 document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+try{autoLogBills();}catch(_){}
 try{all();}catch(err){
   try{
     var eb=document.createElement('div');
@@ -835,5 +1284,6 @@ try{all();}catch(err){
     document.body.appendChild(eb);
   }catch(_){}
 }
+try{syncReminders()}catch(_){}
 </script>
 </body></html>
