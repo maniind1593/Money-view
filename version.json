@@ -1,4 +1,4 @@
 {
-  "version": "1.7.0",
-  "notes": "Backup now lives in Settings. Bill reminders, auto-log bills, category limits with charts, remittance log, voice input and app lock (PIN or fingerprint) added."
+  "version": "1.8.0",
+  "notes": "New app icon, startup screen and notification icon. The lock screen shows the logo."
 }
