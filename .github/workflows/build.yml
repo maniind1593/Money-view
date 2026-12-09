@@ -96,6 +96,41 @@ jobs:
           grep -q "versionName \"$VERSION\"" "$G"
           grep -n "versionCode\|versionName" "$G"
 
+      - name: Apply app icon, splash screen and notification icon
+        run: |
+          set -e
+          if [ ! -f android-res.zip ]; then
+            echo "::warning::android-res.zip is missing, so this build keeps the default Capacitor icon"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, zipfile
+          res = 'android/app/src/main/res'
+          z = zipfile.ZipFile('android-res.zip')
+          for n in z.namelist():
+              assert not n.startswith('/') and '..' not in n, 'unsafe path in zip: ' + n
+          z.extractall(res)
+          print('icon files applied:', len(z.namelist()))
+
+          # Android 12+ startup screen: brand colour behind the icon
+          p = res + '/values/styles.xml'
+          s = open(p, encoding='utf-8').read()
+          if 'windowSplashScreenBackground' not in s:
+              old = '<item name="android:background">@drawable/splash</item>'
+              new = old + '\n        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>'
+              if old in s:
+                  open(p, 'w', encoding='utf-8').write(s.replace(old, new))
+              else:
+                  print('::warning::styles.xml changed, splash background colour not set')
+
+          # small icon + accent colour for the reminder notifications
+          c = 'android/app/src/main/assets/capacitor.config.json'
+          d = json.load(open(c, encoding='utf-8'))
+          d.setdefault('plugins', {})['LocalNotifications'] = {'smallIcon': 'ic_stat_notify', 'iconColor': '#13B977'}
+          json.dump(d, open(c, 'w', encoding='utf-8'), indent=2)
+          PY
+          grep -q ic_stat_notify android/app/src/main/assets/capacitor.config.json || { echo "::error::notification icon not set"; exit 1; }
+
       - name: Build Android APK
         run: |
           set -e
