@@ -339,6 +339,11 @@ html.locked #lock{display:flex}
       </div>
     </div>
 
+    <div class="set-row" id="scrRow">
+      <div><b data-i18n="scrT">Protect screen</b><div class="mu" data-i18n="scrS">Blocks screenshots and hides the app in recent apps. Turn it off if you need a screenshot.</div></div>
+      <input type="checkbox" id="scrOn">
+    </div>
+
     <div class="sec" style="display:flex;justify-content:space-between"><span data-i18n="secUpd">App update</span><span id="appVer" style="text-transform:none"></span></div>
     <div>
       <div class="mu" data-i18n="updSub">Checks GitHub release directly and lets you download &amp; install.</div>
@@ -354,6 +359,9 @@ html.locked #lock{display:flex}
         </div>
       </div>
     </div>
+
+    <div class="sec" data-i18n="secPriv">Privacy</div>
+    <div class="mu" data-i18n="privTxt">Your entries stay on this phone. There is no account, no ads and no tracking. The app goes online only to get the SAR rate and to check GitHub for updates.</div>
   </div>
 </div>
 
@@ -438,6 +446,7 @@ Object.keys(S.cb).forEach(k=>{const v=+S.cb[k];if(!CATS.some(c=>c[0]===k)||!(v>0
 S.rm=(Array.isArray(S.rm)?S.rm:[]).filter(x=>x&&typeof x==='object'&&typeof x.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)&&Number.isFinite(+x.sar)&&+x.sar>0&&Number.isFinite(+x.rate)&&+x.rate>0&&Number.isFinite(+x.inr)).slice(-500).map(x=>({id:Number.isFinite(+x.id)?+x.id:Date.now(),d:x.d,sar:+x.sar,rate:+x.rate,fee:Number.isFinite(+x.fee)&&+x.fee>=0?+x.fee:0,inr:+x.inr,n:String(x.n||'').slice(0,60)}));
 S.nt=(S.nt&&typeof S.nt==='object')?{on:!!S.nt.on,h:Math.min(23,Math.max(0,parseInt(S.nt.h,10)||0)),m:Math.min(59,Math.max(0,parseInt(S.nt.m,10)||0))}:{on:false,h:9,m:0};
 S.r18=!!S.r18;
+S.scr=S.scr!==false;
 S.lastBk=/^\d{4}-\d{2}-\d{2}$/.test(String(S.lastBk||''))?S.lastBk:'';
 
 const save=()=>{try{localStorage.setItem('mm',JSON.stringify(S))}catch(_){}};
@@ -453,6 +462,11 @@ const safeHttpsUrl=u=>{
     const parsed=new URL(String(u||''));
     return parsed.protocol==='https:'?parsed.toString():null;
   }catch(_){return null;}
+};
+// APK links are accepted only when they point at this repo's GitHub release downloads
+const safeApkUrl=u=>{
+  const s=safeHttpsUrl(u);if(!s)return null;
+  try{const x=new URL(s);return(x.hostname.toLowerCase()==='github.com'&&x.pathname.toLowerCase().startsWith('/'+GITHUB_REPO.toLowerCase()+'/releases/download/'))?s:null}catch(_){return null}
 };
 const csvCell=v=>{
   const s=String(v==null?'':v).replace(/"/g,'""');
@@ -653,7 +667,7 @@ function fxr(){try{renderQconv()}catch(_){}
 }
 
 function showUpdateAvailable(info){
-  const safeUrl=safeHttpsUrl(info.apkUrl);
+  const safeUrl=safeApkUrl(info.apkUrl);
   latestApk=safeUrl?{...info,apkUrl:safeUrl}:null;
   $('updDot').hidden=false;
   $('updBox').hidden=!safeUrl;
@@ -690,8 +704,8 @@ async function checkForUpdate(){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const rel=await res.json();
     const tagVer=String(rel.tag_name||'').replace(/^v/i,'').trim();
-    const apkAsset=(Array.isArray(rel.assets)?rel.assets:[]).find(a=>a&&typeof a.name==='string'&&/\.apk$/i.test(a.name)&&safeHttpsUrl(a.browser_download_url));
-    const apkUrl=apkAsset?safeHttpsUrl(apkAsset.browser_download_url):null;
+    const apkAsset=(Array.isArray(rel.assets)?rel.assets:[]).find(a=>a&&typeof a.name==='string'&&/\.apk$/i.test(a.name)&&safeApkUrl(a.browser_download_url));
+    const apkUrl=apkAsset?safeApkUrl(apkAsset.browser_download_url):null;
     if(tagVer&&cmpVer(tagVer,APP_VER)>0){
       showUpdateAvailable({version:tagVer,apkUrl,notes:rel.body||rel.name||''});
     }else{
@@ -711,7 +725,7 @@ $('setThemeBtn').onclick=()=>{S.dark=!S.dark;save();applyTheme()};
 $('setLangBtn').onclick=()=>{S.ui=S.ui==='en'?'ta':'en';save();all()};
 $('chkUpdBtn').onclick=checkForUpdate;
 $('updInstallBtn').onclick=()=>{
-  const safe=latestApk&&safeHttpsUrl(latestApk.apkUrl);
+  const safe=latestApk&&safeApkUrl(latestApk.apkUrl);
   if(!safe)return;
   if(window.Android&&typeof Android.downloadAndInstall==='function'){
     try{Android.downloadAndInstall(safe,'ManiMoney-v'+String(latestApk.version||'latest').replace(/[^a-zA-Z0-9._-]/g,'')+'.apk');return;}catch(_){}
@@ -890,8 +904,8 @@ $('impfile').onchange=()=>{
   r.readAsText(f);
 };
 /* ======================= Batch 3: bills, reminders, charts, remittance, voice, app lock ======================= */
-Object.assign(I18N.en,{secApp:'Appearance',secBk:'Backup & Export',secRem:'Reminders & voice',secSec:'Security',secUpd:'App update',ntT:'Bill reminders',ntS:'A notification on the due day of each recurring bill (Plan tab)',ntTimeT:'Reminder time',lockT:'App lock',lockAfterT:'Auto-lock',lockAfterS:'Ask for the PIN after leaving the app for',bioT:'Fingerprint',bioS:'Unlock with your fingerprint instead of typing the PIN',pinChgT:'Change PIN',pinChgB:'Change',cbSum:'Set category limits',trendT:'Last 6 months',qcT:'Quick convert',rmT:'Remittance log',rmS:'Track money sent from Saudi: the rate you got and the fee you paid.',rmDate:'Date',rmSar:'SAR sent',rmRate:'Rate got (₹ per SAR)',rmFee:'Fee (SAR)',rmInc:'Also add the ₹ received as an income entry',rmAdd:'Save remittance'});
-Object.assign(I18N.ta,{secApp:'தோற்றம்',secBk:'காப்பு & ஏற்றுமதி',secRem:'நினைவூட்டல் & குரல்',secSec:'பாதுகாப்பு',secUpd:'ஆப் புதுப்பிப்பு',ntT:'பில் நினைவூட்டல்',ntS:'ஒவ்வொரு தொடர் பில்லின் தேதியிலும் அறிவிப்பு (Plan டேப்)',ntTimeT:'நினைவூட்டல் நேரம்',lockT:'ஆப் லாக்',lockAfterT:'தானியங்கி லாக்',lockAfterS:'ஆப்பை விட்டு சென்ற பின் PIN கேட்கும் நேரம்',bioT:'கைரேகை',bioS:'PIN க்கு பதிலாக கைரேகையால் திற',pinChgT:'PIN மாற்று',pinChgB:'மாற்று',cbSum:'வகை வரம்புகளை அமை',trendT:'கடந்த 6 மாதங்கள்',qcT:'விரைவு மாற்றம்',rmT:'பணம் அனுப்பிய பதிவு',rmS:'சவுதியிலிருந்து அனுப்பிய பணம்: கிடைத்த விகிதம் மற்றும் கட்டணம்.',rmDate:'தேதி',rmSar:'அனுப்பிய SAR',rmRate:'கிடைத்த விகிதம் (₹/SAR)',rmFee:'கட்டணம் (SAR)',rmInc:'பெற்ற ₹ ஐ வரவாகவும் சேர்',rmAdd:'பதிவு சேமி'});
+Object.assign(I18N.en,{secApp:'Appearance',secBk:'Backup & Export',secRem:'Reminders & voice',secSec:'Security',secUpd:'App update',ntT:'Bill reminders',ntS:'A notification on the due day of each recurring bill (Plan tab)',ntTimeT:'Reminder time',lockT:'App lock',lockAfterT:'Auto-lock',lockAfterS:'Ask for the PIN after leaving the app for',bioT:'Fingerprint',bioS:'Unlock with your fingerprint instead of typing the PIN',pinChgT:'Change PIN',pinChgB:'Change',cbSum:'Set category limits',trendT:'Last 6 months',qcT:'Quick convert',rmT:'Remittance log',rmS:'Track money sent from Saudi: the rate you got and the fee you paid.',rmDate:'Date',rmSar:'SAR sent',rmRate:'Rate got (₹ per SAR)',rmFee:'Fee (SAR)',rmInc:'Also add the ₹ received as an income entry',rmAdd:'Save remittance',scrT:'Protect screen',scrS:'Blocks screenshots and hides the app in recent apps. Turn it off if you need a screenshot.',secPriv:'Privacy',privTxt:'Your entries stay on this phone. There is no account, no ads and no tracking. The app goes online only to get the SAR rate and to check GitHub for updates.'});
+Object.assign(I18N.ta,{secApp:'தோற்றம்',secBk:'காப்பு & ஏற்றுமதி',secRem:'நினைவூட்டல் & குரல்',secSec:'பாதுகாப்பு',secUpd:'ஆப் புதுப்பிப்பு',ntT:'பில் நினைவூட்டல்',ntS:'ஒவ்வொரு தொடர் பில்லின் தேதியிலும் அறிவிப்பு (Plan டேப்)',ntTimeT:'நினைவூட்டல் நேரம்',lockT:'ஆப் லாக்',lockAfterT:'தானியங்கி லாக்',lockAfterS:'ஆப்பை விட்டு சென்ற பின் PIN கேட்கும் நேரம்',bioT:'கைரேகை',bioS:'PIN க்கு பதிலாக கைரேகையால் திற',pinChgT:'PIN மாற்று',pinChgB:'மாற்று',cbSum:'வகை வரம்புகளை அமை',trendT:'கடந்த 6 மாதங்கள்',qcT:'விரைவு மாற்றம்',rmT:'பணம் அனுப்பிய பதிவு',rmS:'சவுதியிலிருந்து அனுப்பிய பணம்: கிடைத்த விகிதம் மற்றும் கட்டணம்.',rmDate:'தேதி',rmSar:'அனுப்பிய SAR',rmRate:'கிடைத்த விகிதம் (₹/SAR)',rmFee:'கட்டணம் (SAR)',rmInc:'பெற்ற ₹ ஐ வரவாகவும் சேர்',rmAdd:'பதிவு சேமி',scrT:'திரை பாதுகாப்பு',scrS:'திரைப்பிடிப்பை தடுக்கும், சமீபத்திய ஆப்ஸ் பட்டியலில் உள்ளடக்கத்தை மறைக்கும். தேவைப்பட்டால் அணைக்கவும்.',secPriv:'தனியுரிமை',privTxt:'உங்கள் பதிவுகள் இந்த போனிலேயே இருக்கும். கணக்கு, விளம்பரம், கண்காணிப்பு எதுவும் இல்லை. SAR விகிதம் பெறவும், GitHub இல் புதுப்பிப்பு பார்க்கவும் மட்டுமே இணையம் பயன்படுத்தப்படும்.'});
 
 const LT=(en,ta)=>S.ui==='ta'?ta:en;
 const monKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -1091,8 +1105,9 @@ async function syncReminders(){
     if(!want.length)return;
     const perm=await p.checkPermissions();
     if(!perm||perm.display!=='granted')return;
-    try{await p.createChannel({id:'bills',name:'Bill reminders',description:'Due-day reminders',importance:4,visibility:1})}catch(_){}
-    want.forEach(n=>{n.channelId='bills'});
+    try{await p.deleteChannel({id:'bills'})}catch(_){} // older public channel
+    try{await p.createChannel({id:'bills_v2',name:'Bill reminders',description:'Due-day reminders. Details are hidden on the lock screen.',importance:4,visibility:0})}catch(_){}
+    want.forEach(n=>{n.channelId='bills_v2'});
     await p.schedule({notifications:want});
   }catch(_){}
 }
@@ -1140,21 +1155,49 @@ $('mic').onclick=async()=>{
   if(window.Android&&typeof Android.listen==='function'){try{Android.listen(S.lang);return;}catch(_){}}
   alert(LT('Voice input works in the Android app.','குரல் உள்ளீடு ஆண்ட்ராய்டு ஆப்பில் மட்டும் வேலை செய்யும்.'));
 };
+// Words that mean "money" in a spoken entry. They must not end up in the note.
+const CUR_RE='(?<![a-zA-Z])(?:₹|rs\\.?|inr|rupees?|riyals?|saudi\\s+riyals?|sar|ரூபாய்|ரூ\\.?|ரியால்)(?![a-zA-Z])';
+function parseVoice(raw){
+  const txt=String(raw||'').slice(0,160).replace(/(\d),(\d{3})/g,'$1$2'),NUM='(\\d+(?:\\.\\d+)?)';
+  // the amount is the number next to a currency word ("20 riyal", "Rs 500"), otherwise the first number
+  let m=new RegExp(NUM+'\\s*'+CUR_RE,'i').exec(txt)||new RegExp(CUR_RE+'\\s*'+NUM,'i').exec(txt),amt=null,rest=txt;
+  if(m){amt=m[1];rest=txt.replace(m[0],' ')}
+  else{const f=/\d+(?:\.\d+)?/.exec(txt);if(f){amt=f[0];rest=txt.replace(f[0],' ')}}
+  rest=rest.replace(new RegExp(CUR_RE,'gi'),' ').replace(/(?<![a-zA-Z])(?:spent|paid|for|on)(?![a-zA-Z])/gi,' ');
+  let note=rest.replace(/\s+/g,' ').replace(/^[\s,.:;\-]+|[\s,.:;\-]+$/g,'');
+  note=note.charAt(0).toUpperCase()+note.slice(1);
+  return{amt,note,sar:/riyal|(?<![a-zA-Z])sar(?![a-zA-Z])|ரியால்/i.test(txt),txt};
+}
 window.onVoice=t=>{
-  const txt=String(t||'').slice(0,160),num=txt.replace(/(\d),(\d{3})/g,'$1$2').match(/\d+(?:\.\d+)?/);
-  if(num)$('amt').value=num[0];
-  cur=/riyal|\bsar\b|ரியால்/i.test(txt)?'SAR':'INR';$('cu').textContent=cur==='INR'?'₹':'SAR';
-  let found=null;for(const k of Object.keys(KW))if(KW[k].test(txt)){found=k;break}
+  const v=parseVoice(t);
+  if(v.amt!==null)$('amt').value=v.amt;
+  cur=v.sar?'SAR':'INR';$('cu').textContent=cur==='INR'?'₹':'SAR';
+  let found=null;for(const k of Object.keys(KW))if(KW[k].test(v.txt)){found=k;break}
   if(found){cat=found;etype=found==='sal'?'inc':'exp'}
   $('type-exp').classList.toggle('on',etype==='exp');$('type-inc').classList.toggle('on',etype==='inc');
-  $('note').value=txt;updateAddBtn();today();
+  $('note').value=v.note;updateAddBtn();today();
 };
-$('say').onclick=()=>{
-  const L2=S.e.filter(x=>x.d===ds(new Date())&&x.t!=='inc'),t=Math.round(sum(L2));
-  const s=S.lang==='ta-IN'?'இன்னைக்கு மொத்த செலவு '+t+' ரூபாய். '+L2.length+' பதிவுகள்.':'Today you spent '+t+' rupees in '+L2.length+' entries.';
-  if(window.Android&&typeof Android.speak==='function'){try{Android.speak(s,S.lang);return;}catch(_){}}
-  if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=S.lang;speechSynthesis.speak(u);return;}catch(_){}}
-  alert(s);
+$('say').onclick=async()=>{
+  const L2=S.e.filter(x=>x.d===ds(new Date())&&x.t!=='inc'),t=Math.round(sum(L2)),n=L2.length;
+  const en='Today you spent '+t+' rupees in '+n+' entries.',ta='இன்னைக்கு மொத்த செலவு '+t+' ரூபாய். '+n+' பதிவுகள்.';
+  let text=S.lang==='ta-IN'?ta:en,lang=S.lang;
+  const TT=capPlugin('TextToSpeech');
+  if(TT){ // the phone's own speech engine (Android WebView has none of its own)
+    try{
+      let sup=await TT.isLanguageSupported({lang});
+      if(!(sup&&sup.supported)){
+        if(lang!=='en-IN'&&confirm(LT('Tamil voice is not installed on this phone. Open the voice install screen? (Cancel reads it in English)','இந்த போனில் தமிழ் குரல் இல்லை. குரல் நிறுவும் திரையை திறக்கவா? (ரத்து செய்தால் ஆங்கிலத்தில் படிக்கும்)'))){try{await TT.openInstall()}catch(_){}return}
+        text=en;lang='en-IN';sup=await TT.isLanguageSupported({lang});
+        if(!(sup&&sup.supported)){alert(text);return}
+      }
+      toast(text);
+      await TT.speak({text,lang,rate:1,pitch:1,volume:1,category:'ambient'});
+    }catch(e){toast(LT('Could not read aloud: ','படிக்க முடியவில்லை: ')+String((e&&e.message)||e||''))}
+    return;
+  }
+  if(window.Android&&typeof Android.speak==='function'){try{Android.speak(text,lang);return;}catch(_){}}
+  if('speechSynthesis' in window&&window.SpeechSynthesisUtterance){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;speechSynthesis.speak(u);return;}catch(_){}}
+  alert(text);
 };
 
 /* ---------- app lock: 4-digit PIN, optional fingerprint ---------- */
@@ -1162,19 +1205,22 @@ const LK='mm_lock',root=document.documentElement;
 const lockCfg=()=>{try{const o=JSON.parse(localStorage.getItem(LK)||'null');return(o&&o.h&&o.s)?o:null}catch(_){return null}};
 const lockSave=o=>{try{if(o)localStorage.setItem(LK,JSON.stringify(o));else localStorage.removeItem(LK)}catch(_){}};
 const toHex=b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');
-function rndSalt(){const a=new Uint8Array(16);try{crypto.getRandomValues(a)}catch(_){for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256)}return toHex(a)}
+function rndSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return toHex(a)} // throws when WebCrypto is missing, so a weak salt is never used
 async function pinHash(pin,salt,mode){
-  if(mode!=='f'&&window.crypto&&crypto.subtle&&window.TextEncoder){
-    try{
-      const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
-      return{m:'p',h:toHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))};
-    }catch(_){}
+  if(mode==='f'){ // legacy hash, only used to check locks created by older builds; never created any more
+    let h=0x811c9dc5>>>0;const t=salt+':'+pin;
+    for(let r=0;r<3000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+    return{m:'f',h:h.toString(16)};
   }
-  let h=0x811c9dc5>>>0;const t=salt+':'+pin;
-  for(let r=0;r<3000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
-  return{m:'f',h:h.toString(16)};
+  if(!(window.crypto&&crypto.subtle&&window.TextEncoder))throw new Error('no-webcrypto');
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  return{m:'p',h:toHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))};
 }
 let pinBuf='',lkMode='unlock',lkFirst='',lkCb=null,authBusy=false,hiddenAt=0,fails=0,coolUntil=0,lkBusy=false;
+// wrong-PIN counter and cool-down survive closing the app, so restarting it does not give fresh tries
+const LKF='mm_lock_f';
+const lkLoadFails=()=>{try{const o=JSON.parse(localStorage.getItem(LKF)||'{}');fails=Math.max(0,+o.f||0);coolUntil=Math.max(0,+o.c||0)}catch(_){}};
+const lkSaveFails=()=>{try{if(fails||coolUntil>Date.now())localStorage.setItem(LKF,JSON.stringify({f:fails,c:coolUntil}));else localStorage.removeItem(LKF)}catch(_){}};
 const lkDraw=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))};
 const lkText=(t,s)=>{$('lkT').textContent=t;$('lkS').textContent=s||''};
 const lkShake=()=>{const d=$('lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
@@ -1197,10 +1243,10 @@ async function lkSubmit(pin){
   const cfg=lockCfg();
   if(lkMode==='unlock'||lkMode==='verify'){
     const r=await pinHash(pin,cfg.s,cfg.m);
-    if(r.h===cfg.h){fails=0;const cb=lkCb;hideLock();if(cb)cb();return}
+    if(r.h===cfg.h){fails=0;coolUntil=0;lkSaveFails();const cb=lkCb;hideLock();if(cb)cb();return}
     fails++;pinBuf='';lkDraw();lkShake();
-    if(fails%5===0){coolUntil=Date.now()+30000*(fails/5);lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Wait a little and try again','சிறிது நேரம் காத்திருந்து முயற்சிக்கவும்'))}
-    else lkText(lkMode==='unlock'?LT('Enter PIN','PIN உள்ளிடவும்'):LT('Enter current PIN','தற்போதைய PIN'),LT('Wrong PIN','தவறான PIN'));
+    if(fails%5===0){coolUntil=Date.now()+Math.min(900,30*2**(fails/5-1))*1000;lkSaveFails();lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Wait a little and try again','சிறிது நேரம் காத்திருந்து முயற்சிக்கவும்'))}
+    else{lkSaveFails();lkText(lkMode==='unlock'?LT('Enter PIN','PIN உள்ளிடவும்'):LT('Enter current PIN','தற்போதைய PIN'),LT('Wrong PIN','தவறான PIN'))}
     return;
   }
   if(lkMode==='new'){lkFirst=pin;pinBuf='';lkMode='confirm';lkDraw();lkText(LT('Confirm PIN','PIN உறுதி செய்யவும்'),LT('Enter the same PIN again','அதே PIN ஐ மீண்டும் உள்ளிடவும்'));return}
@@ -1220,26 +1266,32 @@ $('lkPad').onclick=async e=>{
   pinBuf+=k;lkDraw();
   if(pinBuf.length<4)return;
   lkBusy=true;
-  try{await lkSubmit(pinBuf)}finally{lkBusy=false}
+  try{await lkSubmit(pinBuf)}
+  catch(e){
+    pinBuf='';lkDraw();
+    if(lkMode==='new'||lkMode==='confirm'){hideLock();alert(LT('This phone cannot store the PIN securely, so app lock was not turned on.','இந்த போனில் PIN ஐ பாதுகாப்பாக சேமிக்க முடியாது, அதனால் ஆப் லாக் இயக்கப்படவில்லை.'))}
+    else lkText(LT('Something went wrong','ஏதோ தவறு நடந்தது'),LT('Try again','மீண்டும் முயற்சிக்கவும்'));
+  }
+  finally{lkBusy=false}
 };
 $('lkCancel').onclick=()=>hideLock();
 async function bioUnlock(){
   const NB=capPlugin('NativeBiometric'),cfg=lockCfg();
   if(!NB||!cfg||!cfg.bio||authBusy||!root.classList.contains('locked')||lkMode!=='unlock')return;
   authBusy=true;
-  try{await NB.verifyIdentity({title:LT('Unlock Mani Money','Mani Money திற'),subtitle:LT('Use your fingerprint','கைரேகையை பயன்படுத்தவும்'),negativeButtonText:LT('Use PIN','PIN பயன்படுத்து'),useFallback:false,maxAttempts:3});fails=0;hideLock()}
+  try{await NB.verifyIdentity({title:LT('Unlock Mani Money','Mani Money திற'),subtitle:LT('Use your fingerprint','கைரேகையை பயன்படுத்தவும்'),negativeButtonText:LT('Use PIN','PIN பயன்படுத்து'),useFallback:false,maxAttempts:3});fails=0;coolUntil=0;lkSaveFails();hideLock()}
   catch(_){}
   finally{setTimeout(()=>{authBusy=false},700)}
 }
 $('lkFp').onclick=bioUnlock;
 $('lkForgot').onclick=()=>{
   if(!confirm(LT('Reset the app lock? This erases ALL data in the app (entries, plans, settings). You can restore from a backup file afterwards.','ஆப் லாக்கை மீட்டமைக்கவா? இது ஆப்பில் உள்ள அனைத்து தரவையும் அழிக்கும். பிறகு காப்பு கோப்பிலிருந்து மீட்டெடுக்கலாம்.')))return;
-  try{localStorage.removeItem('mm');localStorage.removeItem(LK)}catch(_){}
+  try{localStorage.removeItem('mm');localStorage.removeItem(LK);localStorage.removeItem(LKF)}catch(_){}
   location.reload();
 };
 $('lockBtn').onclick=()=>{
   if(!lockCfg()){showLock('new');return}
-  showLock('verify',()=>{lockSave(null);renderSettings();toast(LT('App lock is off','ஆப் லாக் நிறுத்தப்பட்டது'))});
+  showLock('verify',()=>{lockSave(null);try{localStorage.removeItem(LKF)}catch(_){}fails=0;coolUntil=0;renderSettings();toast(LT('App lock is off','ஆப் லாக் நிறுத்தப்பட்டது'))});
 };
 $('pinChg').onclick=()=>showLock('verify',()=>showLock('new'));
 $('lockAfter').onchange=()=>{const c=lockCfg();if(c){c.t=+$('lockAfter').value;lockSave(c)}};
@@ -1253,7 +1305,24 @@ $('bioOn').onchange=async()=>{
     finally{setTimeout(()=>{authBusy=false},700)}
   }else{c.bio=0;lockSave(c)}
 };
+async function cleanSharedCache(){ // backup/CSV files made for the share sheet should not linger in the cache
+  const FS=capPlugin('Filesystem');if(!FS)return;
+  try{
+    const r=await FS.readdir({path:'shared',directory:'CACHE'}),now=Date.now();
+    for(const x of (r&&r.files)||[]){
+      if(!x||!x.name)continue;
+      const m=+x.mtime||0,ms=m&&m<1e12?m*1000:m;
+      if(!ms||now-ms>600000){try{await FS.deleteFile({path:'shared/'+x.name,directory:'CACHE'})}catch(_){}}
+    }
+  }catch(_){}
+}
+async function applyScreenProtection(){ // blocks screenshots and hides the app preview in recent apps
+  const P=capPlugin('PrivacyScreen');if(!P)return;
+  try{if(S.scr!==false)await P.enable();else await P.disable()}catch(_){}
+}
+$('scrOn').onchange=()=>{S.scr=!!$('scrOn').checked;save();applyScreenProtection();toast(S.scr?LT('Screen protection on','திரை பாதுகாப்பு இயக்கப்பட்டது'):LT('Screen protection off','திரை பாதுகாப்பு நிறுத்தப்பட்டது'))};
 function renderSettings(){
+  $('scrRow').hidden=!capPlugin('PrivacyScreen');$('scrOn').checked=S.scr!==false;
   $('bkLast').textContent=LT('Last backup','கடைசி காப்பு')+': '+(S.lastBk?fmtD(S.lastBk)+(S.lastBk===ds(new Date())?' ('+LT('today','இன்று')+')':''):LT('never','இல்லை'));
   $('ntOn').checked=!!S.nt.on;$('ntTime').value=pad(S.nt.h)+':'+pad(S.nt.m);$('rem').checked=!!S.r18;$('lang').value=S.lang;
   const c=lockCfg();
@@ -1272,6 +1341,7 @@ document.addEventListener('visibilitychange',()=>{
   try{if(autoLogBills())month();today()}catch(_){}
   syncReminders();
 });
+lkLoadFails();
 if(lockCfg()){showLock('unlock');setTimeout(bioUnlock,350)}
 
 document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
@@ -1285,5 +1355,6 @@ try{all();}catch(err){
   }catch(_){}
 }
 try{syncReminders()}catch(_){}
+try{applyScreenProtection();cleanSharedCache()}catch(_){}
 </script>
 </body></html>
