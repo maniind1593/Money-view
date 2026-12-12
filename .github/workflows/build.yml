@@ -131,11 +131,17 @@ jobs:
           PY
           grep -q ic_stat_notify android/app/src/main/assets/capacitor.config.json || { echo "::error::notification icon not set"; exit 1; }
 
+      - name: Set minimum Android version to 7.0
+        run: |
+          set -e
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' android/variables.gradle
+          grep -q 'minSdkVersion = 24' android/variables.gradle
+
       - name: Build Android APK
         run: |
           set -e
           chmod +x android/gradlew
-          ./android/gradlew --project-dir android assembleDebug
+          ./android/gradlew --project-dir android assembleRelease
 
       - name: Sign & Zipalign with apksigner (v2/v3)
         env:
@@ -182,6 +188,21 @@ jobs:
           rm -f release.keystore
           ls -lh mani-money-signed.apk
 
+      - name: Verify signed APK (signatures, not debuggable, Android 7+)
+        run: |
+          set -e
+          BUILD_TOOLS=$(ls -d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/apksigner" verify -v --print-certs mani-money-signed.apk > verify.txt
+          grep -E "Verified using|Number of signers" verify.txt
+          grep -Eq "Verified using v2 scheme.*: true" verify.txt || { echo "::error::APK is not signed with the v2 scheme"; exit 1; }
+          grep -Eq "Verified using v3 scheme.*: true" verify.txt || { echo "::error::APK is not signed with the v3 scheme"; exit 1; }
+          AAPT="$BUILD_TOOLS/aapt2"; [ -x "$AAPT" ] || AAPT="$BUILD_TOOLS/aapt"
+          "$AAPT" dump badging mani-money-signed.apk > badging.txt
+          grep -m1 "^package:" badging.txt
+          if grep -q "application-debuggable" badging.txt; then echo "::error::The APK is debuggable"; exit 1; fi
+          grep -q "^sdkVersion:'24'" badging.txt || echo "::warning::minimum Android version is not 7.0"
+          sha256sum mani-money-signed.apk
+
       - name: Upload Signed APK
         uses: actions/upload-artifact@v6
         with:
@@ -205,5 +226,6 @@ jobs:
           cp mani-money-signed.apk "$APK"
           python3 -c "import json;print((json.load(open('version.json')).get('notes') or '').strip())" > release-notes.txt
           grep -q '[^[:space:]]' release-notes.txt || echo "Mani Money $TAG" > release-notes.txt
+          printf '\n\nSHA-256 of %s:\n%s\n' "$APK" "$(sha256sum "$APK" | cut -d' ' -f1)" >> release-notes.txt
           gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Mani Money $TAG" --notes-file release-notes.txt
           echo "Published $TAG"
