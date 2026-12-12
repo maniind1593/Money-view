@@ -1,4 +1,4 @@
 {
-  "version": "1.8.0",
-  "notes": "New app icon, startup screen and notification icon. The lock screen shows the logo."
+  "version": "1.9.0",
+  "notes": "Security hardening: release build (not debuggable), Android 7+, screen protection, safer PIN, lock-screen privacy for reminders. Read-aloud now speaks, and voice notes keep only the item."
 }
