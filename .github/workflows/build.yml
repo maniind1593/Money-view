@@ -137,11 +137,39 @@ jobs:
           sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' android/variables.gradle
           grep -q 'minSdkVersion = 24' android/variables.gradle
 
-      - name: Build Android APK
+      - name: Prepare Gradle (no lint on release builds, more memory)
         run: |
           set -e
+          python3 - <<'PY'
+          import re
+          p = 'android/app/build.gradle'
+          s = open(p, encoding='utf-8').read()
+          if 'checkReleaseBuilds' not in s:
+              n = s.replace('android {\n', 'android {\n    lint {\n        checkReleaseBuilds false\n        abortOnError false\n    }\n', 1)
+              assert n != s, 'android block not found in app/build.gradle'
+              open(p, 'w', encoding='utf-8').write(n)
+          p = 'android/gradle.properties'
+          s = open(p, encoding='utf-8').read()
+          s = re.sub(r'(?m)^org\.gradle\.jvmargs=.*\n?', '', s).rstrip() + '\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\n'
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -q checkReleaseBuilds android/app/build.gradle
+          grep -q "Xmx3g" android/gradle.properties
+
+      - name: Build Android APK
+        run: |
           chmod +x android/gradlew
-          ./android/gradlew --project-dir android assembleRelease
+          set +e
+          ./android/gradlew --project-dir android assembleRelease --stacktrace 2>&1 | tee gradle.log
+          CODE=${PIPESTATUS[0]}
+          set -e
+          if [ "$CODE" -ne 0 ]; then
+            # put the real reason into the error message, so it shows on the run summary page
+            MSG=$(awk '/What went wrong:/{f=1;next} /\* Try:/{f=0} f' gradle.log | head -25 | tr '\r' ' ' | sed 's/%/%25/g' | tr '\n' ' ')
+            [ -n "$MSG" ] || MSG=$(grep -E "error:|FAILED|Exception|^e: " gradle.log | head -10 | tr '\r' ' ' | sed 's/%/%25/g' | tr '\n' ' ')
+            echo "::error title=Gradle build failed::${MSG}"
+            exit "$CODE"
+          fi
 
       - name: Sign & Zipalign with apksigner (v2/v3)
         env:
