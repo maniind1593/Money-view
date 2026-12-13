@@ -28,17 +28,23 @@ Mani Money is a personal expense tracker for Android. This page says what the ap
 - Update links in the app are accepted only if they point at this repository's GitHub release downloads.
 
 ## Automated scanner results that can be ignored
-A scanner flags many lines inside libraries (AndroidX, Capacitor and its plugins), not in this app's own code.
+Scanners that match text patterns flag many lines inside libraries (AndroidX, Capacitor, Cordova framework, Kotlin) and not this app's own code. Results for version 1.9.0 (score 41 of 100):
 
 | Finding | Explanation |
 |---|---|
-| Biometric authentication, ECB mode, CBC padding, Android Keystore | Inside the fingerprint library. The app only calls its "verify identity" function. The library's credential-storage feature, where those findings sit, is never used. |
-| Unvalidated or implicit intents, content provider query, external storage write, temp files | Library internals. The app writes only to its own private cache. |
+| "Signed v2: no" and "v1 signature only" | **Incorrect.** The released APK contains an APK Signing Block with v2 and v3 signatures. Every release is checked with Android's own `apksigner verify`, and the result is printed in the release notes. If v2 or v3 is missing, the build fails. |
+| Biometric authentication (199), CBC padding, Android Keystore | Inside AndroidX Biometric, the fingerprint library. The app only asks it to verify the fingerprint. No data is encrypted with it. |
+| Unsafe native functions (`gets(`) | A Java method name in AndroidX and ConstraintLayout, not the C function. |
+| Hardcoded IP 127.0.0.1 | A localhost address in a layout library's debug logging. |
+| Sensitive data in logs | Library message strings. The app does not write PINs or entries to the log. |
+| Insecure HTTP URL | Sample pages of an unused Cordova plugin. Removed from the APK from version 1.9.1. |
+| Dynamic broadcast receiver, addJavascriptInterface | Cordova compatibility classes inside Capacitor, and Capacitor's own web bridge. |
+| Content provider openFile | A class inside AndroidX WebKit. It is not registered in the manifest, so nothing can reach it. |
+| WebView SSL error override | A text match inside Kotlin coroutines. The app does not override SSL errors. |
+| Insecure random (`native-bridge.js`) | Capacitor uses it for message ids, not for security. The app's own PIN salt uses `crypto.getRandomValues`. |
 | Exported activity | The launcher screen must be exported for the app to open. |
-| FileProvider grantUriPermissions | Needed by the share sheet. Limited to the `cache/shared` and `files/exports` folders. |
-| Microphone permission | Voice entry. |
-| HTTP URL, hardcoded IP, addJavascriptInterface, reflection, sensitive logs | A demo page inside a Cordova library, a localhost address in a layout library, Capacitor's own web bridge, an unused HTTP plugin, and a library message string. |
-| "v1 signature only" | Incorrect. The released APK has v2 and v3 signatures. |
+| FileProvider grantUriPermissions | Needed by the share sheet. The provider is not exported and only serves the `cache/shared` and `files/exports` folders. |
+| Microphone permission | Voice entry, asked only when you tap the mic. |
 | Not obfuscated | The app has no secrets or keys. Obfuscation is not enabled because it can break Capacitor plugins. |
 
 ## Reporting a problem
