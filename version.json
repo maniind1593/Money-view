@@ -1,4 +1,4 @@
 {
-  "version": "1.9.0",
-  "notes": "Security hardening: release build (not debuggable), Android 7+, screen protection, safer PIN, lock-screen privacy for reminders. Read-aloud now speaks, and voice notes keep only the item."
+  "version": "1.9.1",
+  "notes": "The PIN cool-down now counts down by itself and unlocks the keypad when the time is over. Release notes show the signature check."
 }
