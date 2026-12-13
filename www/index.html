@@ -1224,6 +1224,15 @@ const lkSaveFails=()=>{try{if(fails||coolUntil>Date.now())localStorage.setItem(L
 const lkDraw=()=>{[...$('lkDots').children].forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length))};
 const lkText=(t,s)=>{$('lkT').textContent=t;$('lkS').textContent=s||''};
 const lkShake=()=>{const d=$('lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')};
+// live countdown while the PIN pad is locked after too many wrong tries; it ticks by itself and resets the text when time is up
+let lkTimer=null;
+function lkCoolTick(){
+  const left=Math.ceil((coolUntil-Date.now())/1000);
+  if(left>0){lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Try again in ','மீண்டும் முயற்சிக்கவும்: ')+left+' s');return}
+  clearInterval(lkTimer);lkTimer=null;
+  if(lkMode==='unlock'||lkMode==='verify')lkText(lkMode==='verify'?LT('Enter current PIN','தற்போதைய PIN'):LT('Enter PIN','PIN உள்ளிடவும்'),lkMode==='unlock'?'Mani Money':'');
+}
+function lkStartCool(){clearInterval(lkTimer);lkTimer=null;if(coolUntil<=Date.now())return;lkCoolTick();lkTimer=setInterval(lkCoolTick,500)}
 function showLock(mode,cb){
   lkMode=mode;lkCb=cb||null;pinBuf='';lkFirst='';lkDraw();
   const cfg=lockCfg(),T={
@@ -1236,16 +1245,17 @@ function showLock(mode,cb){
   $('lkFp').hidden=!(mode==='unlock'&&cfg&&cfg.bio&&capPlugin('NativeBiometric'));
   $('lkFp').textContent=LT('Use fingerprint','கைரேகை பயன்படுத்து');
   $('lkForgot').hidden=(mode!=='unlock');$('lkForgot').textContent=LT('Forgot PIN?','PIN மறந்துவிட்டதா?');
+  if(mode==='unlock'||mode==='verify')lkStartCool();else{clearInterval(lkTimer);lkTimer=null}
   root.classList.add('locked');
 }
-const hideLock=()=>{root.classList.remove('locked');pinBuf='';lkDraw()};
+const hideLock=()=>{clearInterval(lkTimer);lkTimer=null;root.classList.remove('locked');pinBuf='';lkDraw()};
 async function lkSubmit(pin){
   const cfg=lockCfg();
   if(lkMode==='unlock'||lkMode==='verify'){
     const r=await pinHash(pin,cfg.s,cfg.m);
     if(r.h===cfg.h){fails=0;coolUntil=0;lkSaveFails();const cb=lkCb;hideLock();if(cb)cb();return}
     fails++;pinBuf='';lkDraw();lkShake();
-    if(fails%5===0){coolUntil=Date.now()+Math.min(900,30*2**(fails/5-1))*1000;lkSaveFails();lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Wait a little and try again','சிறிது நேரம் காத்திருந்து முயற்சிக்கவும்'))}
+    if(fails%5===0){coolUntil=Date.now()+Math.min(900,30*2**(fails/5-1))*1000;lkSaveFails();lkStartCool()}
     else{lkSaveFails();lkText(lkMode==='unlock'?LT('Enter PIN','PIN உள்ளிடவும்'):LT('Enter current PIN','தற்போதைய PIN'),LT('Wrong PIN','தவறான PIN'))}
     return;
   }
@@ -1259,7 +1269,7 @@ async function lkSubmit(pin){
 }
 $('lkPad').onclick=async e=>{
   const b=e.target.closest('[data-k]');if(!b||lkBusy)return;
-  if(Date.now()<coolUntil){lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Wait ','காத்திருக்கவும் ')+Math.ceil((coolUntil-Date.now())/1000)+' s');return}
+  if(Date.now()<coolUntil){lkCoolTick();lkShake();return}
   const k=b.dataset.k;
   if(k==='del'){pinBuf=pinBuf.slice(0,-1);lkDraw();return}
   if(pinBuf.length>=4)return;
