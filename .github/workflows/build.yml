@@ -206,7 +206,7 @@ jobs:
               -validity 10000 \
               -storepass "$KEYSTORE_PASSWORD" \
               -keypass "$KEYSTORE_PASSWORD" \
-              -dname "CN=Mani Money, OU=Mobile, O=ManiMoney, L=Chennai, ST=TN, C=IN"
+              -dname "CN=Pocket Money, OU=Mobile, O=PocketMoney, L=Chennai, ST=TN, C=IN"
           fi
 
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK_IN" aligned.apk
@@ -241,7 +241,7 @@ jobs:
       - name: Upload Signed APK
         uses: actions/upload-artifact@v6
         with:
-          name: ManiMoney-APK
+          name: PocketMoney-APK
           path: mani-money-signed.apk
 
       - name: Publish GitHub Release
@@ -257,13 +257,13 @@ jobs:
             echo "::notice::Release $TAG already exists, so no new release was made. Change \"version\" in version.json to publish a new one."
             exit 0
           fi
-          APK="ManiMoney-$TAG.apk"
+          APK="PocketMoney-$TAG.apk"
           cp mani-money-signed.apk "$APK"
           python3 -c "import json;print((json.load(open('version.json')).get('notes') or '').strip())" > release-notes.txt
-          grep -q '[^[:space:]]' release-notes.txt || echo "Mani Money $TAG" > release-notes.txt
+          grep -q '[^[:space:]]' release-notes.txt || echo "Pocket Money $TAG" > release-notes.txt
           printf '\n\nSHA-256 of %s:\n%s\n' "$APK" "$(sha256sum "$APK" | cut -d' ' -f1)" >> release-notes.txt
           if [ -f verify.txt ]; then
             { printf '\nChecked with Android apksigner:\n'; grep -E 'Verified using v[123] scheme' verify.txt | sed 's/^/- /'; } >> release-notes.txt
           fi
-          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Mani Money $TAG" --notes-file release-notes.txt
+          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Pocket Money $TAG" --notes-file release-notes.txt
           echo "Published $TAG"
