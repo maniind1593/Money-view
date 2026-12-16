@@ -1,4 +1,4 @@
 {
-  "version": "1.9.1",
-  "notes": "The PIN cool-down now counts down by itself and unlocks the keypad when the time is over. Release notes show the signature check."
+  "version": "1.10.0",
+  "notes": "The app is now called Pocket Money. The Plan tab holds many goals (bike, car, flat, land) with save-up or loan plans, simple or compound interest and monthly progress."
 }
