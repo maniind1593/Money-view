@@ -1,6 +1,6 @@
-# Security and privacy - Mani Money
+# Security and privacy - Pocket Money
 
-Mani Money is a personal expense tracker for Android. This page says what the app does with your data, how the APK is built, and why some automated scanner results can be ignored.
+Pocket Money is a personal expense tracker for Android. This page says what the app does with your data, how the APK is built, and why some automated scanner results can be ignored.
 
 ## Your data
 - Entries, bills, remittances and settings are stored **only on your phone** (inside the app's private storage). There is no account, no server, no ads and no analytics.
