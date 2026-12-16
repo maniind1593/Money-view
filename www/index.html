@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://open.er-api.com https://cdn.jsdelivr.net;">
-<title>Mani Money</title>
+<title>Pocket Money</title>
 <script>
 window.addEventListener('error', function(ev) {
   try {
@@ -104,6 +104,16 @@ html.locked #lock{display:flex}
 #lock .lk-link{background:none;border:0;color:#B9C6CF;font:inherit;font-size:13px;margin-top:18px;text-decoration:underline}
 #lock .lk-x{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;width:38px;height:38px;font-size:16px}
 .shake{animation:sh .3s}@keyframes sh{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+.gsum{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:2px 0;font:inherit;color:var(--ink);text-align:left}
+.gsum .gico{font-size:24px;line-height:1}.gsum .gname{flex:1;font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gsum .gpct{font-weight:800;font-variant-numeric:tabular-nums}
+.gbar{height:10px;background:var(--ln);border-radius:9px;overflow:hidden;margin:8px 0 4px}.gbar i{display:block;height:100%;background:var(--jade);border-radius:9px;transition:width .3s}
+.gline{font-size:12px}
+.gdet{margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}.gdet .g2>div{padding:5px 0;font-size:13px}
+.glog .due{cursor:pointer}
+.gprev{background:var(--paper);border:1px dashed var(--ln);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.gwarn{color:var(--rose);font-size:13px}
+#legacyBody .card{margin:8px 0;box-shadow:none}
 </style></head><body>
 
 <section id="t-today" class="pg">
@@ -182,18 +192,32 @@ html.locked #lock{display:flex}
 
 <section id="t-plan" class="pg" hidden>
   <div class="hero">
-    <b data-i18n="planTitle">SIP and SBI loan plan</b>
-    <div class="big" id="pst"></div>
-    <div class="sub" id="psub"></div>
-    <div class="bar" style="background:rgba(255,255,255,.2)"><i id="pbar"></i></div>
+    <b data-i18n="goalsTitle">Goals</b>
+    <div class="big" id="gbig"></div>
+    <div class="sub" id="gsub"></div>
+    <div class="bar" style="background:rgba(255,255,255,.2)"><i id="gbar"></i></div>
   </div>
-  <div class="card g2">
-    <label class="f"><span data-i18n="monSip">Monthly SIP ₹</span><input id="psip" type="number" inputmode="numeric" min="0"></label>
-    <label class="f"><span data-i18n="loanAmt">Loan amount ₹</span><input id="ptgt" type="number" inputmode="numeric" min="0"></label>
-    <label class="f"><span data-i18n="expRet">Expected return % a year</span><input id="pret" type="number" inputmode="decimal" min="0" max="100" step="0.1"></label>
-    <label class="f"><span data-i18n="loanTenure">Loan tenure (Months)</span><input id="pten" type="number" inputmode="numeric" min="1" max="360"></label>
+  <div style="margin:12px 12px 0"><button class="primary" id="gadd" type="button" data-i18n="goalAdd" style="margin-top:0">+ Add a goal</button></div>
+  <div class="card" id="gform" hidden></div>
+  <div id="glist"></div>
+  <div class="card goal" id="legacyCard">
+    <button type="button" class="gsum" data-gt="legacy"><span class="gico">📈</span><span class="gname" data-i18n="planTitle">SIP and SBI loan plan</span><span class="gpct" id="lpct"></span></button>
+    <div class="gbar"><i id="pbar"></i></div>
+    <div class="mu gline" id="pst"></div>
+    <div id="legacyBody" class="gdet" hidden>
+      <div class="mu" id="psub"></div>
+      <div class="g2" style="margin-top:8px">
+        <label class="f"><span data-i18n="monSip">Monthly SIP ₹</span><input id="psip" type="number" inputmode="numeric" min="0"></label>
+        <label class="f"><span data-i18n="loanAmt">Loan amount ₹</span><input id="ptgt" type="number" inputmode="numeric" min="0"></label>
+        <label class="f"><span data-i18n="expRet">Expected return % a year</span><input id="pret" type="number" inputmode="decimal" min="0" max="100" step="0.1"></label>
+        <label class="f"><span data-i18n="loanTenure">Loan tenure (Months)</span><input id="pten" type="number" inputmode="numeric" min="1" max="360"></label>
+      </div>
+      <div id="emiBox" style="margin-top:10px"></div>
+      <div id="plist"></div>
+      <button class="chip" id="legacyHide" type="button" style="margin-top:10px" data-i18n="legacyHide">Hide this plan</button>
+    </div>
   </div>
-  <div class="card" id="emiBox"></div>
+  <div style="margin:0 12px"><button class="chip" id="legacyShow" type="button" hidden data-i18n="legacyShow">Show the SIP and SBI loan plan</button></div>
   <div class="card">
     <b data-i18n="recTitle">Monthly Recurring Bills / Commitments</b>
     <div class="chips" id="rpre" style="margin:8px 0 0"></div>
@@ -207,7 +231,6 @@ html.locked #lock{display:flex}
     </div>
     <div id="rlist" style="margin-top:10px"></div>
   </div>
-  <div id="plist"></div>
 </section>
 
 <section id="t-fx" class="pg" hidden>
@@ -367,7 +390,7 @@ html.locked #lock{display:flex}
 
 <div id="lock" role="dialog" aria-modal="true">
   <button id="lkCancel" type="button" class="lk-x" hidden>✕</button>
-  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAACoCAMAAABDlVWGAAAASFBMVEUAAAD+/v4Tw30Ir25g0KMSt3Uax4ISuncAfHwA6Xep5c4A//+G27kAz5oTvHkAq6sA/wASwXwAvz8Afz8Af/8UwXomv4ISuHZbENBGAAAAGHRSTlMA//UQ/2L9nAID/wH/BNMDAZ0EBAJw//5PTk2RAAAEoklEQVR42u2d23LjIAyGHWRjMPGph+X933TBTpzEm6TYYOCfrS52NtNp+1VIQoAQRRFWhkEJI2oYijxFEZFsSRJ9mP/ZfyS15hOpjCD71gC9+qL5UttnACllK65AlZF6Efvp+geIVsq04z1BkuVjRjRjfJHpI2OWeKIVqaxAyRmyrjvOJswnMn2Bd4Z2gpUquiotpTSU+hXiGlcb1vmb4sFKoaxNjp3+mfGeVnejtVkl4tir/V1E30zzDZQXVq7Z9/z9cTCrcQflwjpWx6PaQZswtYdcUKU4VJ1UMca0p5gfYVAPU6pSYTBvqEodM+rBMG+owcdfWfsfw2HOqKP9qUG12svgmAuqDJiymD+8YlwfIJxV048Pkwsfo857pQbJsk2CdpA6b0oNkQT2dtiZPlCYHf7en5Nqrg8WXpMnqYlK1B3OaUg78opToj162O+HvxVenDqSeJCqPiLnRNrvGn2zJqojchrSeteaSoii5jqq8Nr+1u3JUmzOiXRrOiVaEZ/TkoptHqXaqH706Ptb7DQV50y6Zd6suE4kvHKfTUVBTCcTRoVw5uxSgnaupFTUXCcUE6TIjbNiOqkYh6KcHX6b67ciqYEuZip+IB2I0hrokvLT+wXfR8IIuoqmH28j05DBwF8GfxBvQ2idhULnlO9tqNfZyLuwL/ua5cLJ6l7mG+rdwr6QmXjS4k8v0n2ZlUInlT4d/F5kpdB5fuqzt9DXVtoP5LJ7w8sQ4hasGaOh35c1ladA0pR7sygS9HMMbU7hpHSKpQZrh4WWp1Ns0n+tVNH4k+HwU1hxmfHH9a6pyyxfBgZ1MtP1jP/lkIc2gUHPbnnp18pGO5YjqF07b87vUoCux95pKZ8EdL3Id5nmk4A+jr1yyuzTDL0Ze7UxH0kD+hDzRdHlC9rdvMlxTZdo6O/83jG1TwR6l+iT24FSKtBbgPrMHfRzOenucgbtrmfkroulVM60BCgg0Dpv0Is3qVSgzQZQNZXzEosB2pxXUrqCMprKlI3TRwA9d/v3Idjs9tL1nM4HtNQeYkDllr2x5ni/eTuJthFAO1/QdsvmWOPp32Wz0yIugTSCRs8vtwW2adTxJMQTdH8onRd4QyTQ0g90mCYmAFBVCAxQ8Qv6/4LCOBNMeCowQCNOoftBIyclpQ9oJI3OuQf3yJ7aSImzV4J/TZyjLEW8KlUuS5E4izsPnS6LuzjL5abkK/mzcbmsEHZKFNKWzu9uXnBQmI1cmK1xnMMGmOMbmAMxmCNGnENbmGNwmMICnFINmOIXmHIinAItmJI3mCJCp5h/jq7QJ2WZ0QtdnVzpSaFr5NLh0+7SYddi7DKMuK6TnxRjw5S341wYgLmCgXOpBeaaEM7FK5yrbDCXA3GuW8JcYMW5EgxzyRrn2jpOIwCc1go4zSpg2n/gNFTBaVGD0/QHpo0STmMqnFZfOM3TcNrR4TT4w2mZiNOEEqetJ1CjVJzWszjNfHHaIwM1nMZp4Y3TFB2ozTxQ436gpxBwHpdYUPN/rmOaVDEeQJnDKsSTMsuaqsj+kZ5FsQjPHl2TQISHpK4pC8LTXDcrAHjs7CHLPur5uL9w90rxBrucwAAAAABJRU5ErkJggg==" width="84" height="84" alt="Mani Money" style="border-radius:50%;display:block">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAACoCAMAAABDlVWGAAAASFBMVEUAAAD+/v4Tw30Ir25g0KMSt3Uax4ISuncAfHwA6Xep5c4A//+G27kAz5oTvHkAq6sA/wASwXwAvz8Afz8Af/8UwXomv4ISuHZbENBGAAAAGHRSTlMA//UQ/2L9nAID/wH/BNMDAZ0EBAJw//5PTk2RAAAEoklEQVR42u2d23LjIAyGHWRjMPGph+X933TBTpzEm6TYYOCfrS52NtNp+1VIQoAQRRFWhkEJI2oYijxFEZFsSRJ9mP/ZfyS15hOpjCD71gC9+qL5UttnACllK65AlZF6Efvp+geIVsq04z1BkuVjRjRjfJHpI2OWeKIVqaxAyRmyrjvOJswnMn2Bd4Z2gpUquiotpTSU+hXiGlcb1vmb4sFKoaxNjp3+mfGeVnejtVkl4tir/V1E30zzDZQXVq7Z9/z9cTCrcQflwjpWx6PaQZswtYdcUKU4VJ1UMca0p5gfYVAPU6pSYTBvqEodM+rBMG+owcdfWfsfw2HOqKP9qUG12svgmAuqDJiymD+8YlwfIJxV048Pkwsfo857pQbJsk2CdpA6b0oNkQT2dtiZPlCYHf7en5Nqrg8WXpMnqYlK1B3OaUg78opToj162O+HvxVenDqSeJCqPiLnRNrvGn2zJqojchrSeteaSoii5jqq8Nr+1u3JUmzOiXRrOiVaEZ/TkoptHqXaqH706Ptb7DQV50y6Zd6suE4kvHKfTUVBTCcTRoVw5uxSgnaupFTUXCcUE6TIjbNiOqkYh6KcHX6b67ciqYEuZip+IB2I0hrokvLT+wXfR8IIuoqmH28j05DBwF8GfxBvQ2idhULnlO9tqNfZyLuwL/ua5cLJ6l7mG+rdwr6QmXjS4k8v0n2ZlUInlT4d/F5kpdB5fuqzt9DXVtoP5LJ7w8sQ4hasGaOh35c1ladA0pR7sygS9HMMbU7hpHSKpQZrh4WWp1Ns0n+tVNH4k+HwU1hxmfHH9a6pyyxfBgZ1MtP1jP/lkIc2gUHPbnnp18pGO5YjqF07b87vUoCux95pKZ8EdL3Id5nmk4A+jr1yyuzTDL0Ze7UxH0kD+hDzRdHlC9rdvMlxTZdo6O/83jG1TwR6l+iT24FSKtBbgPrMHfRzOenucgbtrmfkroulVM60BCgg0Dpv0Is3qVSgzQZQNZXzEosB2pxXUrqCMprKlI3TRwA9d/v3Idjs9tL1nM4HtNQeYkDllr2x5ni/eTuJthFAO1/QdsvmWOPp32Wz0yIugTSCRs8vtwW2adTxJMQTdH8onRd4QyTQ0g90mCYmAFBVCAxQ8Qv6/4LCOBNMeCowQCNOoftBIyclpQ9oJI3OuQf3yJ7aSImzV4J/TZyjLEW8KlUuS5E4izsPnS6LuzjL5abkK/mzcbmsEHZKFNKWzu9uXnBQmI1cmK1xnMMGmOMbmAMxmCNGnENbmGNwmMICnFINmOIXmHIinAItmJI3mCJCp5h/jq7QJ2WZ0QtdnVzpSaFr5NLh0+7SYddi7DKMuK6TnxRjw5S341wYgLmCgXOpBeaaEM7FK5yrbDCXA3GuW8JcYMW5EgxzyRrn2jpOIwCc1go4zSpg2n/gNFTBaVGD0/QHpo0STmMqnFZfOM3TcNrR4TT4w2mZiNOEEqetJ1CjVJzWszjNfHHaIwM1nMZp4Y3TFB2ozTxQ436gpxBwHpdYUPN/rmOaVDEeQJnDKsSTMsuaqsj+kZ5FsQjPHl2TQISHpK4pC8LTXDcrAHjs7CHLPur5uL9w90rxBrucwAAAAABJRU5ErkJggg==" width="84" height="84" alt="Pocket Money" style="border-radius:50%;display:block">
   <b id="lkT" style="font-size:20px;margin-top:6px"></b>
   <div id="lkS" class="sub" style="min-height:20px;margin-top:4px;text-align:center"></div>
   <div class="pin" id="lkDots"><i></i><i></i><i></i><i></i></div>
@@ -447,6 +470,13 @@ S.rm=(Array.isArray(S.rm)?S.rm:[]).filter(x=>x&&typeof x==='object'&&typeof x.d=
 S.nt=(S.nt&&typeof S.nt==='object')?{on:!!S.nt.on,h:Math.min(23,Math.max(0,parseInt(S.nt.h,10)||0)),m:Math.min(59,Math.max(0,parseInt(S.nt.m,10)||0))}:{on:false,h:9,m:0};
 S.r18=!!S.r18;
 S.scr=S.scr!==false;
+S.pOff=!!S.pOff;
+S.goals=(Array.isArray(S.goals)?S.goals:[]).filter(g=>g&&typeof g==='object').slice(0,20).map(g=>{
+  const paid={},kinds={bike:1,car:1,flat:1,land:1,other:1},now=new Date(),cm=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,Number.isFinite(+v)?+v:0));
+  if(g.paid&&typeof g.paid==='object')Object.keys(g.paid).slice(0,700).forEach(m=>{const v=+g.paid[m];if(/^\d{4}-\d{2}$/.test(m)&&Number.isFinite(v)&&v>=0&&v<1e10)paid[m]=v});
+  return{id:Number.isFinite(+g.id)?+g.id:Date.now(),type:kinds[g.type]?g.type:'other',name:String(g.name||'').slice(0,40),price:clamp(g.price,0,1e10),mode:g.mode==='loan'?'loan':'save',by:g.by==='mon'?'mon':'dur',months:Math.round(clamp(g.months||1,1,600)),mon:clamp(g.mon,0,1e10),ret:clamp(g.ret,0,100),loan:clamp(g.loan,0,1e10),rate:clamp(g.rate,0,100),kind:g.kind==='simple'?'simple':'compound',start:/^\d{4}-\d{2}$/.test(String(g.start||''))?g.start:cm,paid};
+});
+{const seen=new Set();S.goals.forEach(g=>{while(seen.has(g.id))g.id++;seen.add(g.id)})}
 S.lastBk=/^\d{4}-\d{2}-\d{2}$/.test(String(S.lastBk||''))?S.lastBk:'';
 
 const save=()=>{try{localStorage.setItem('mm',JSON.stringify(S))}catch(_){}};
@@ -582,7 +612,7 @@ function plan(){
   const n=need(),M=S.p.m,paid=Object.keys(M).filter(k=>M[k]&&M[k].p).length;
   const pct=n>0?Math.min(100,Math.round(paid/n*100)):0;
   $('pst').textContent=paid+' of '+n+' SIPs paid ('+pct+'%)';
-  $('pbar').style.width=pct+'%';
+  $('pbar').style.width=pct+'%';$('lpct').textContent=pct+'%';
   $('psub').textContent=inr(S.p.sip)+' a month, about '+sar(S.p.sip)+' each. Last SIP in '+pl(n-1)+'.';
   $('psip').value=S.p.sip;$('ptgt').value=S.p.tgt;$('pret').value=S.p.r;$('pten').value=S.p.ten;
 
@@ -590,7 +620,7 @@ function plan(){
   const emi=P>0?(P*lr*Math.pow(1+lr,tm))/(Math.pow(1+lr,tm)-1):0;
   $('emiBox').innerHTML=`<b>SBI Loan EMI Estimator (@ 10.5% p.a.)</b><div class="g2" style="margin-top:6px"><div><span class="mu">Monthly EMI</span><br><b>${inr(emi)}</b> <span class="mu">(${sar(emi)})</span></div><div><span class="mu">Total Payable (${tm}m)</span><br><b>${inr(emi*tm)}</b></div></div>`;
 
-  renderRec();
+  renderRec();renderGoals();
 
   let h='';
   for(let i=0;i<Math.min(n,48);i++){
@@ -728,7 +758,7 @@ $('updInstallBtn').onclick=()=>{
   const safe=latestApk&&safeApkUrl(latestApk.apkUrl);
   if(!safe)return;
   if(window.Android&&typeof Android.downloadAndInstall==='function'){
-    try{Android.downloadAndInstall(safe,'ManiMoney-v'+String(latestApk.version||'latest').replace(/[^a-zA-Z0-9._-]/g,'')+'.apk');return;}catch(_){}
+    try{Android.downloadAndInstall(safe,'PocketMoney-v'+String(latestApk.version||'latest').replace(/[^a-zA-Z0-9._-]/g,'')+'.apk');return;}catch(_){}
   }
   window.open(safe,'_blank','noopener,noreferrer');
 };
@@ -854,7 +884,7 @@ async function shareTextFile(name,text,title){
 $('exp').onclick=async()=>{
   const j=JSON.stringify(S);
   try{
-    if(await shareTextFile('ManiMoney-backup-'+ds(new Date())+'.json',j,'Save or send your backup')){markBackup();return;}
+    if(await shareTextFile('PocketMoney-backup-'+ds(new Date())+'.json',j,'Save or send your backup')){markBackup();return;}
   }catch(e){
     if(isCancel(e))return;
   }
@@ -871,7 +901,7 @@ $('csv').onclick=async()=>{
   const rows=[[csvCell('Date'),csvCell('Type'),csvCell('Category'),csvCell('Original_Amount'),csvCell('Currency'),csvCell('INR_Amount'),csvCell('Note')]];
   S.e.forEach(x=>rows.push([csvCell(x.d),csvCell(x.t==='inc'?'Income':'Expense'),csvCell(x.c),csvCell(x.o),csvCell(x.u),csvCell((+x.a||0).toFixed(2)),csvCell(x.n||'')]));
   const text='\uFEFF'+rows.map(r=>r.join(',')).join('\n');
-  const name='ManiMoney_'+ds(new Date())+'.csv';
+  const name='PocketMoney_'+ds(new Date())+'.csv';
   try{
     if(await shareTextFile(name,text,'Save or send your CSV'))return;
   }catch(e){
@@ -1097,7 +1127,7 @@ async function syncReminders(){
   const p=capPlugin('LocalNotifications');if(!p)return;
   try{
     const want=[];
-    if(S.r18)want.push({id:1,title:'Mani Money',body:LT('Monthly reminder: update your entries and check your bills.','மாதாந்திர நினைவூட்டல்: பதிவுகளையும் பில்களையும் பாருங்கள்.'),schedule:{on:{day:18,hour:19,minute:0,second:0},allowWhileIdle:true}});
+    if(S.r18)want.push({id:1,title:'Pocket Money',body:LT('Monthly reminder: update your entries and check your bills.','மாதாந்திர நினைவூட்டல்: பதிவுகளையும் பில்களையும் பாருங்கள்.'),schedule:{on:{day:18,hour:19,minute:0,second:0},allowWhileIdle:true}});
     if(S.nt.on)S.rec.slice(0,99).forEach((r,i)=>want.push({id:1000+i,title:LT('Bill due today','இன்று பில் தேதி'),body:r.name+' · '+inr(r.amt),schedule:{on:{day:Math.min(28,Math.max(1,+r.day||1)),hour:S.nt.h,minute:S.nt.m,second:0},allowWhileIdle:true}}));
     const pend=await p.getPending();
     const mine=((pend&&pend.notifications)||[]).filter(n=>n.id===1||(n.id>=1000&&n.id<1100)).map(n=>({id:n.id}));
@@ -1111,7 +1141,7 @@ async function syncReminders(){
     await p.schedule({notifications:want});
   }catch(_){}
 }
-const permMsg=()=>LT('Notifications are off. Allow them in Android Settings > Apps > Mani Money > Notifications.','அறிவிப்புகள் அணைக்கப்பட்டுள்ளன. Android Settings > Apps > Mani Money > Notifications இல் அனுமதிக்கவும்.');
+const permMsg=()=>LT('Notifications are off. Allow them in Android Settings > Apps > Pocket Money > Notifications.','அறிவிப்புகள் அணைக்கப்பட்டுள்ளன. Android Settings > Apps > Pocket Money > Notifications இல் அனுமதிக்கவும்.');
 const noNative=()=>LT('Reminders work in the Android app.','நினைவூட்டல்கள் ஆண்ட்ராய்டு ஆப்பில் மட்டும் வேலை செய்யும்.');
 $('ntOn').onchange=async()=>{
   if(!capPlugin('LocalNotifications')){$('ntOn').checked=false;alert(noNative());return}
@@ -1140,7 +1170,7 @@ $('mic').onclick=async()=>{
       if(av&&av.available===false){alert(LT('Speech recognition is not available on this phone.','இந்த போனில் குரல் அறிதல் இல்லை.'));return}
       let pm=await SR.checkPermissions();
       if(!pm||pm.speechRecognition!=='granted')pm=await SR.requestPermissions();
-      if(!pm||pm.speechRecognition!=='granted'){alert(LT('Microphone permission is off. Allow it in Android Settings > Apps > Mani Money > Permissions.','மைக் அனுமதி இல்லை. Android Settings > Apps > Mani Money > Permissions இல் அனுமதிக்கவும்.'));return}
+      if(!pm||pm.speechRecognition!=='granted'){alert(LT('Microphone permission is off. Allow it in Android Settings > Apps > Pocket Money > Permissions.','மைக் அனுமதி இல்லை. Android Settings > Apps > Pocket Money > Permissions இல் அனுமதிக்கவும்.'));return}
       const r=await SR.start({language:S.lang,maxResults:1,prompt:LT('Say the amount and what it was for','தொகையையும் எதற்கு என்பதையும் சொல்லுங்கள்'),popup:true,partialResults:false});
       const t=r&&r.matches&&r.matches[0];
       if(t)window.onVoice(t);else toast(LT('Did not catch that. Try again.','புரியவில்லை. மீண்டும் முயற்சிக்கவும்.'));
@@ -1230,13 +1260,13 @@ function lkCoolTick(){
   const left=Math.ceil((coolUntil-Date.now())/1000);
   if(left>0){lkText(LT('Too many tries','அதிக முயற்சிகள்'),LT('Try again in ','மீண்டும் முயற்சிக்கவும்: ')+left+' s');return}
   clearInterval(lkTimer);lkTimer=null;
-  if(lkMode==='unlock'||lkMode==='verify')lkText(lkMode==='verify'?LT('Enter current PIN','தற்போதைய PIN'):LT('Enter PIN','PIN உள்ளிடவும்'),lkMode==='unlock'?'Mani Money':'');
+  if(lkMode==='unlock'||lkMode==='verify')lkText(lkMode==='verify'?LT('Enter current PIN','தற்போதைய PIN'):LT('Enter PIN','PIN உள்ளிடவும்'),lkMode==='unlock'?'Pocket Money':'');
 }
 function lkStartCool(){clearInterval(lkTimer);lkTimer=null;if(coolUntil<=Date.now())return;lkCoolTick();lkTimer=setInterval(lkCoolTick,500)}
 function showLock(mode,cb){
   lkMode=mode;lkCb=cb||null;pinBuf='';lkFirst='';lkDraw();
   const cfg=lockCfg(),T={
-    unlock:[LT('Enter PIN','PIN உள்ளிடவும்'),'Mani Money'],
+    unlock:[LT('Enter PIN','PIN உள்ளிடவும்'),'Pocket Money'],
     new:[LT('Set a PIN','PIN அமைக்கவும்'),LT('Choose 4 digits','4 இலக்கங்களை தேர்வு செய்யவும்')],
     confirm:[LT('Confirm PIN','PIN உறுதி செய்யவும்'),LT('Enter the same PIN again','அதே PIN ஐ மீண்டும் உள்ளிடவும்')],
     verify:[LT('Enter current PIN','தற்போதைய PIN'),'']}[mode];
@@ -1289,7 +1319,7 @@ async function bioUnlock(){
   const NB=capPlugin('NativeBiometric'),cfg=lockCfg();
   if(!NB||!cfg||!cfg.bio||authBusy||!root.classList.contains('locked')||lkMode!=='unlock')return;
   authBusy=true;
-  try{await NB.verifyIdentity({title:LT('Unlock Mani Money','Mani Money திற'),subtitle:LT('Use your fingerprint','கைரேகையை பயன்படுத்தவும்'),negativeButtonText:LT('Use PIN','PIN பயன்படுத்து'),useFallback:false,maxAttempts:3});fails=0;coolUntil=0;lkSaveFails();hideLock()}
+  try{await NB.verifyIdentity({title:LT('Unlock Pocket Money','Pocket Money திற'),subtitle:LT('Use your fingerprint','கைரேகையை பயன்படுத்தவும்'),negativeButtonText:LT('Use PIN','PIN பயன்படுத்து'),useFallback:false,maxAttempts:3});fails=0;coolUntil=0;lkSaveFails();hideLock()}
   catch(_){}
   finally{setTimeout(()=>{authBusy=false},700)}
 }
@@ -1354,17 +1384,58 @@ document.addEventListener('visibilitychange',()=>{
 lkLoadFails();
 if(lockCfg()){showLock('unlock');setTimeout(bioUnlock,350)}
 
-document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
-try{autoLogBills();}catch(_){}
-try{all();}catch(err){
-  try{
-    var eb=document.createElement('div');
-    eb.style.cssText='position:fixed;left:8px;right:8px;bottom:68px;z-index:99;background:#7f1d1d;color:#fff;padding:10px;border-radius:10px;font-size:12px;';
-    eb.textContent='Startup error: '+(err&&err.message?err.message:err);
-    document.body.appendChild(eb);
-  }catch(_){}
+/* ======================= Goals (Plan tab): save-up and loan goals ======================= */
+Object.assign(I18N.en,{goalsTitle:'Goals',goalAdd:'+ Add a goal',legacyHide:'Hide this plan',legacyShow:'Show the SIP and SBI loan plan'});
+Object.assign(I18N.ta,{goalsTitle:'இலக்குகள்',goalAdd:'+ இலக்கு சேர்',legacyHide:'இந்த திட்டத்தை மறை',legacyShow:'SIP மற்றும் SBI கடன் திட்டத்தை காட்டு'});
+const GTYPES={bike:['🏍️','Bike','பைக்'],car:['🚗','Car','கார்'],flat:['🏠','Flat','பிளாட்'],land:['🏞️','Land','நிலம்'],other:['⭐','Other','மற்றவை']};
+/*CALC-START*/
+// Pure maths for a goal. Save-up: monthly saving (end of month) with an optional yearly return. Loan: simple (flat) or compound (reducing-balance EMI).
+function goalCalc(g){
+  const price=Math.max(0,+g.price||0);
+  if(g.mode==='loan'){
+    const L=Math.max(0,+g.loan||0),n=Math.min(600,Math.max(1,Math.round(+g.months||1))),r=Math.max(0,+g.rate||0);
+    let interest,payable,monthly;
+    if(g.kind==='simple'){interest=L*r/100*(n/12);payable=L+interest;monthly=payable/n}
+    else{const i=r/1200;monthly=i?L*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1):L/n;payable=monthly*n;interest=payable-L}
+    return{mode:'loan',n,monthly,planned:payable,price,loan:L,interest,payable,down:Math.max(0,price-L),over:false};
+  }
+  const i=Math.max(0,+g.ret||0)/1200;let n,monthly,over=false;
+  if(g.by==='mon'){
+    monthly=Math.max(0,+g.mon||0);
+    if(monthly<=0||price<=0)n=0;
+    else n=i?Math.ceil(Math.log(1+price*i/monthly)/Math.log(1+i)-0.01):Math.ceil(price/monthly-0.01); // a shortfall of a few paise is not a whole extra month
+    if(n>600){n=600;over=true}
+  }else{
+    n=Math.min(600,Math.max(1,Math.round(+g.months||1)));
+    monthly=i?price*i/(Math.pow(1+i,n)-1):price/n;
+  }
+  return{mode:'save',n,monthly,planned:monthly*n,price,over};
 }
-try{syncReminders()}catch(_){}
-try{applyScreenProtection();cleanSharedCache()}catch(_){}
-</script>
-</body></html>
+/*CALC-END*/
+const gOpen=new Set(),gAll=new Set();let gd=null;
+const gMonths=(v,u)=>Math.min(600,Math.max(1,Math.round((+v||0)*(u==='y'?12:1))));
+const addM=(key,i)=>{const p=String(key).split('-'),d=new Date(+p[0],(+p[1]||1)-1+i,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const fmtM=key=>{const p=String(key).split('-');return MN[(+p[1]||1)-1]+' '+p[0]};
+const durTxt=n=>{const y=Math.floor(n/12),m=n%12;return n+' '+LT('months','மாதங்கள்')+(y?' ('+y+' '+LT('yr','ஆ')+(m?' '+m+' '+LT('mo','மா'):'')+')':'')};
+const gLabel=t=>LT((GTYPES[t]||GTYPES.other)[1],(GTYPES[t]||GTYPES.other)[2]);
+function goalStat(g){
+  const c=goalCalc(g),saved=Object.values(g.paid||{}).reduce((s,v)=>s+(+v||0),0);
+  return{c,saved,pct:c.planned>0?Math.min(100,Math.round(saved/c.planned*100)):0,left:Math.max(0,c.planned-saved),done:c.planned>0&&saved>=c.planned-0.5};
+}
+function goalCard(g){
+  const st=goalStat(g),open=gOpen.has(String(g.id));
+  return `<div class="card goal"><button type="button" class="gsum" data-gt="${g.id}" aria-expanded="${open}"><span class="gico">${(GTYPES[g.type]||GTYPES.other)[0]}</span><span class="gname">${esc(g.name)}</span><span class="gpct">${st.pct}%</span></button><div class="gbar"><i style="width:${st.pct}%"></i></div><div class="mu gline">${inr(st.saved)} ${LT('of','/')} ${inr(st.c.planned)}${st.done?' · 🎉':''}</div>${open?goalDetails(g,st):''}</div>`;
+}
+function goalDetails(g,st){
+  const c=st.c,loan=c.mode==='loan',key=monKey(new Date()),thisM=+(g.paid||{})[key]||0;
+  const P=(a,b)=>`<div><span class="mu">${a}</span><br><b>${b}</b></div>`,per=inr(c.monthly)+' <span class="mu">('+sar(c.monthly)+')</span>',p=[];
+  if(loan){
+    p.push(P(LT('Plan','திட்டம்'),LT('Loan','கடன்')+' · '+(g.kind==='simple'?LT('Simple interest','எளிய வட்டி'):LT('Compound interest','கூட்டு வட்டி'))+' '+(+g.rate||0)+'%'));
+    p.push(P(LT('Price','விலை'),inr(c.price)));p.push(P(LT('Loan amount','கடன் தொகை'),inr(c.loan)));p.push(P(LT('Down payment','முன்பணம்'),inr(c.down)));
+    p.push(P(LT('Monthly payment','மாத தவணை'),per));p.push(P(LT('Duration','காலம்'),durTxt(c.n)));
+    p.push(P(LT('Total interest','மொத்த வட்டி'),inr(c.interest)));p.push(P(LT('Total payable','மொத்தம் செலுத்த'),inr(c.payable)));
+  }else{
+    p.push(P(LT('Plan','திட்டம்'),LT('Save up','சேமிப்பு')+((+g.ret>0)?' · '+g.ret+'% '+LT('return','வருவாய்'):'')));
+    p.push(P(LT('Price','விலை'),inr(c.price)));p.push(P(LT('Monthly target','மாத இலக்கு'),per));p.push(P(LT('Duration','காலம்'),c.n?durTxt(c.n):'-'));
+  }
+  p.push(P(LT('Period','காலகட்டம்'),c.n?fmtM(g.star
