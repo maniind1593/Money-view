@@ -1,6 +1,6 @@
 {
   "appId": "com.manimoney.app",
-  "appName": "Mani Money",
+  "appName": "Pocket Money",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,
