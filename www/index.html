@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://open.er-api.com https://cdn.jsdelivr.net;">
+<link rel="icon" href="data:,">
 <title>Pocket Money</title>
 <script>
 window.addEventListener('error', function(ev) {
@@ -1438,4 +1439,110 @@ function goalDetails(g,st){
     p.push(P(LT('Plan','திட்டம்'),LT('Save up','சேமிப்பு')+((+g.ret>0)?' · '+g.ret+'% '+LT('return','வருவாய்'):'')));
     p.push(P(LT('Price','விலை'),inr(c.price)));p.push(P(LT('Monthly target','மாத இலக்கு'),per));p.push(P(LT('Duration','காலம்'),c.n?durTxt(c.n):'-'));
   }
-  p.push(P(LT('Period','காலகட்டம்'),c.n?fmtM(g.star
+  p.push(P(LT('Period','காலகட்டம்'),c.n?fmtM(g.start)+' · '+durTxt(c.n):'-'));
+  p.push(P(LT('Saved / paid','சேமிப்பு / கட்டணம்'),inr(st.saved)));
+  p.push(P(LT('Remaining','மீதம்'),st.done?LT('Complete','முடிந்தது'):inr(st.left)));
+  p.push(P(LT('This month','இந்த மாதம்'),inr(thisM)));
+
+  let h='<div class="gdet"><div class="g2">'+p.join('')+'</div>';
+  h+='<div class="glog" style="margin-top:10px"><b>'+LT('Payment log','கட்டண பதிவு')+'</b>';
+  if(c.n){
+    for(let i=0;i<Math.min(c.n,600);i++){
+      const key=addM(g.start,i),amt=+(g.paid||{})[key]||0;
+      h+=`<div class="due"><div><b>${esc(fmtM(key))}</b></div><div style="display:flex;align-items:center;gap:6px"><input type="number" min="0" step="0.01" inputmode="decimal" data-gpay="${g.id}" data-gmonth="${key}" value="${amt||''}" placeholder="₹" style="width:110px"><button type="button" class="x" data-gclear="${g.id}" data-gmonth="${key}" aria-label="Clear">✕</button></div></div>`;
+    }
+  }
+  h+='</div><div class="g2" style="margin-top:10px"><button type="button" class="chip" data-gedit="'+g.id+'">'+LT('Edit','மாற்று')+'</button><button type="button" class="x" data-gdel="'+g.id+'">'+LT('Delete','நீக்கு')+'</button></div></div>';
+  return h;
+}
+
+function renderGoals(){
+  let total=0,saved=0,planned=0;
+  S.goals.forEach(g=>{
+    const c=goalCalc(g),st=goalStat(g);
+    total+=c.price||0;saved+=st.saved;planned+=c.planned||0;
+  });
+  $('gbig').textContent=inr(saved);
+  $('gsub').textContent=LT('saved and paid of ','சேமிப்பு மற்றும் கட்டணம் ')+inr(planned)+' '+LT('planned','திட்டம்');
+  $('gbar').style.width=(planned>0?Math.min(100,saved/planned*100):0)+'%';
+  $('glist').innerHTML=S.goals.length?S.goals.map(goalCard).join(''):`<div class="card empty"><span class="em">🎯</span><b>${LT('No goals yet','இலக்குகள் இல்லை')}</b>${LT('Create a savings or loan goal.','சேமிப்பு அல்லது கடன் இலக்கை உருவாக்கவும்.')}</div>`;
+  gd=null;
+}
+
+function goalForm(g){
+  gd=g?g:null;
+  const v=g||{type:'bike',name:'',price:0,mode:'save',by:'dur',months:12,mon:0,ret:0,loan:0,rate:0,kind:'simple',start:monKey(new Date())};
+  $('gform').hidden=false;
+  $('gform').innerHTML=
+    '<div class="g2">'+
+    '<label class="f">'+LT('Goal','இலக்கு')+'<input id="gname" maxlength="40" value="'+esc(v.name)+'" placeholder="'+LT('Name','பெயர்')+'"></label>'+
+    '<label class="f">'+LT('Type','வகை')+'<select id="gtype">'+Object.keys(GTYPES).map(k=>'<option value="'+k+'"'+(v.type===k?' selected':'')+'>'+gLabel(k)+'</option>').join('')+'</select></label>'+
+    '<label class="f">'+LT('Price','விலை')+' ₹<input id="gprice" type="number" min="0" value="'+(+v.price||0)+'"></label>'+
+    '<label class="f">'+LT('Plan','திட்டம்')+'<select id="gmode"><option value="save"'+(v.mode==='save'?' selected':'')+'>'+LT('Save up','சேமிப்பு')+'</option><option value="loan"'+(v.mode==='loan'?' selected':'')+'>'+LT('Loan','கடன்')+'</option></select></label>'+
+    '</div>'+
+    '<div id="gfields" style="margin-top:8px"></div>'+
+    '<div class="g2" style="margin-top:10px"><button type="button" class="primary" id="gsave" style="margin-top:0">'+LT('Save goal','இலக்கு சேமி')+'</button><button type="button" class="chip" id="gcancel">'+LT('Cancel','ரத்து')+'</button></div>';
+
+  const renderFields=()=>{
+    const mode=$('gmode').value;
+    if(mode==='loan'){
+      $('gfields').innerHTML='<div class="g2"><label class="f">'+LT('Loan amount','கடன் தொகை')+' ₹<input id="gloan" type="number" min="0" value="'+(+v.loan||0)+'"></label><label class="f">'+LT('Interest %','வட்டி %')+'<input id="grate" type="number" min="0" max="100" step="0.1" value="'+(+v.rate||0)+'"></label><label class="f">'+LT('Months','மாதங்கள்')+'<input id="gmonths" type="number" min="1" max="600" value="'+(+v.months||12)+'"></label><label class="f">'+LT('Interest type','வட்டி வகை')+'<select id="gkind"><option value="simple"'+(v.kind==='simple'?' selected':'')+'>'+LT('Simple','எளிய')+'</option><option value="compound"'+(v.kind==='compound'?' selected':'')+'>'+LT('Compound','கூட்டு')+'</option></select></label></div>';
+    }else{
+      $('gfields').innerHTML='<div class="g2"><label class="f">'+LT('Monthly saving','மாத சேமிப்பு')+' ₹<input id="gmon" type="number" min="0" value="'+(+v.mon||0)+'"></label><label class="f">'+LT('Duration','காலம்')+'<input id="gmonths" type="number" min="1" max="600" value="'+(+v.months||12)+'"></label><label class="f">'+LT('Expected return %','எதிர்பார்க்கும் வருவாய் %')+'<input id="gret" type="number" min="0" max="100" step="0.1" value="'+(+v.ret||0)+'"></label></div>';
+    }
+  };
+  renderFields();
+  $('gmode').onchange=renderFields;
+  $('gcancel').onclick=()=>{$('gform').hidden=true;gd=null};
+  $('gsave').onclick=()=>{
+    const name=$('gname').value.trim().slice(0,40);
+    const price=parseFloat($('gprice').value)||0;
+    if(!name||!(price>=0)){alert(LT('Enter a name and price.','பெயர் மற்றும் விலையை உள்ளிடவும்.'));return}
+    const mode=$('gmode').value;
+    const months=parseInt($('gmonths').value,10)||12;
+    const base={id:g?g.id:Date.now(),type:$('gtype').value,name,price,mode,by:mode==='save'?'dur':'dur',months,mon:0,ret:0,loan:0,rate:0,kind:'simple',start:g&&g.start?g.start:monKey(new Date()),paid:g&&g.paid&&typeof g.paid==='object'?g.paid:{}};
+    if(mode==='save'){base.mon=parseFloat($('gmon').value)||0;base.ret=parseFloat($('gret').value)||0;base.by='dur'}
+    else{base.loan=parseFloat($('gloan').value)||0;base.rate=parseFloat($('grate').value)||0;base.kind=$('gkind').value}
+    if(g){
+      const i=S.goals.findIndex(x=>x.id===g.id);if(i>-1)S.goals[i]=base;
+    }else S.goals.push(base);
+    save();$('gform').hidden=true;gd=null;renderGoals();plan();
+  };
+}
+
+$('gadd').onclick=()=>goalForm(null);
+$('glist').onclick=e=>{
+  const open=e.target.closest('[data-gt]');
+  if(open){const id=open.dataset.gt;if(gOpen.has(id))gOpen.delete(id);else gOpen.add(id);renderGoals();return}
+  const edit=e.target.closest('[data-gedit]');
+  if(edit){const g=S.goals.find(x=>String(x.id)==edit.dataset.gedit);if(g)goalForm(g);return}
+  const del=e.target.closest('[data-gdel]');
+  if(del&&confirm(LT('Delete this goal?','இந்த இலக்கை நீக்கவா?'))){S.goals=S.goals.filter(x=>String(x.id)!==del.dataset.gdel);save();renderGoals();plan();return}
+};
+$('glist').onchange=e=>{
+  const pay=e.target.closest('[data-gpay]');
+  if(pay){
+    const g=S.goals.find(x=>String(x.id)==pay.dataset.gpay);if(!g)return;
+    g.paid=g.paid&&typeof g.paid==='object'?g.paid:{};
+    const v=parseFloat(pay.value);
+    if(v>0&&Number.isFinite(v))g.paid[pay.dataset.gmonth]=v;else delete g.paid[pay.dataset.gmonth];
+    save();renderGoals();
+  }
+  const clear=e.target.closest('[data-gclear]');
+  if(clear){
+    const g=S.goals.find(x=>String(x.id)==clear.dataset.gclear);if(!g)return;
+    if(g.paid)delete g.paid[clear.dataset.gmonth];save();renderGoals();
+  }
+};
+
+document.querySelector('[data-gt="legacy"]').onclick=()=>{
+  $('legacyBody').hidden=!$('legacyBody').hidden;
+  if(!$('legacyBody').hidden)$('legacyShow').hidden=true;
+};
+$('legacyHide').onclick=()=>{$('legacyBody').hidden=true;$('legacyShow').hidden=false};
+$('legacyShow').onclick=()=>{$('legacyBody').hidden=false;$('legacyShow').hidden=true};
+
+all();
+</script>
+</body>
+</html>
