@@ -1,4 +1,4 @@
 {
-  "version": "1.10.0",
-  "notes": "The app is now called Pocket Money. The Plan tab holds many goals (bike, car, flat, land) with save-up or loan plans, simple or compound interest and monthly progress."
+  "version": "1.10.1",
+  "notes": "Fixes the stuck passcode screen in 1.10.0 (an app file was cut short while uploading). The app is now split into smaller files and shows a clear message if it cannot start."
 }
