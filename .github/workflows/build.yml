@@ -20,6 +20,65 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+      - name: Check the app files are complete
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys, zipfile
+          problems = []
+          LIMIT = 100000   # copy and paste cuts a file at 100,000 characters
+          units = lambda t: len(t.encode('utf-16-le')) // 2
+          html = open('www/index.html', encoding='utf-8').read()
+          if not html.rstrip().endswith('</html>'):
+              problems.append('www/index.html does not end with </html>, the upload was cut short')
+          srcs = re.findall(r'<script src="([^"]+)"></script>', html)
+          for need in ('app-core.js', 'app-features.js', 'app-goals.js'):
+              if need not in srcs:
+                  problems.append('index.html does not load ' + need)
+          inline = re.findall(r'<script>(.*?)</script>', html, re.S)
+          if len(inline) != len(re.findall(r'<script>', html)):
+              problems.append('www/index.html has an unfinished <script> block')
+          checks = [('www/index.html (script %d)' % (i + 1), sc) for i, sc in enumerate(inline)]
+          flags = {'app-core.js': 'window.__mmA=true;', 'app-features.js': 'window.__mmB=true;', 'app-goals.js': 'window.__mmReady='}
+          for f in ['www/index.html'] + ['www/' + x for x in srcs]:
+              if not os.path.isfile(f):
+                  problems.append(f + ' is missing')
+                  continue
+              t = open(f, encoding='utf-8').read()
+              n = units(t)
+              print('%-24s %6d characters' % (f, n))
+              if n >= LIMIT - 5000:
+                  problems.append('%s is %d characters, too close to the 100,000 limit of copy and paste. Split it into smaller files.' % (f, n))
+              name = os.path.basename(f)
+              if name in flags:
+                  checks.append((f, t))
+                  if flags[name] not in t:
+                      problems.append(f + ' is incomplete (its last lines are missing)')
+          for i, (label, code) in enumerate(checks):
+              open('/tmp/check%d.js' % i, 'w', encoding='utf-8').write(code)
+              r = subprocess.run(['node', '--check', '/tmp/check%d.js' % i], capture_output=True, text=True)
+              if r.returncode:
+                  lines = r.stderr.strip().splitlines()
+                  msg = next((l for l in lines if 'Error' in l), lines[-1] if lines else '')
+                  problems.append('%s has a syntax error: %s' % (label, msg))
+          for f in ('package.json', 'version.json', 'capacitor.config.json'):
+              try:
+                  json.load(open(f, encoding='utf-8'))
+              except Exception as e:
+                  problems.append('%s is not valid JSON: %s' % (f, e))
+          try:
+              if zipfile.ZipFile('android-res.zip').testzip() is not None:
+                  problems.append('android-res.zip is damaged')
+          except FileNotFoundError:
+              print('::notice::android-res.zip not found, the default icon will be used')
+          except Exception as e:
+              problems.append('android-res.zip is not a valid zip: %s' % e)
+          for p in problems:
+              print('::error::' + p)
+          if problems:
+              sys.exit(1)
+          print('All app files look complete.')
+          PY
+
       - name: Read version and stamp web app
         id: ver
         run: |
@@ -37,8 +96,8 @@ jobs:
           CODE=$((MA * 10000 + MI * 100 + PA))
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          sed -i -E "s/^const APP_VER='[^']*';/const APP_VER='$VER';/" www/index.html
-          grep -q "^const APP_VER='$VER';" www/index.html
+          sed -i -E "s/^const APP_VER='[^']*';/const APP_VER='$VER';/" www/app-core.js
+          grep -q "^const APP_VER='$VER';" www/app-core.js
           echo "Building version $VER (versionCode $CODE)"
 
       - name: Setup Android & Apply Security Hardening
