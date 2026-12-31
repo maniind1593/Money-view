@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://open.er-api.com https://cdn.jsdelivr.net;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com https://open.er-api.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Pocket Money</title>
 <script>
 window.addEventListener('error', function(ev) {
@@ -329,6 +329,14 @@ html.locked #lock{display:flex}
     <div class="sec" data-i18n="secBk">Backup &amp; Export</div>
     <div class="mu" data-i18n="backupSub">Save a backup file, export Excel CSV, or restore from a file or pasted text.</div>
     <div class="mu" id="bkLast" style="margin-top:4px;font-weight:600"></div>
+    <div id="snapBox" hidden style="margin-top:8px;padding:8px;border:1px dashed var(--ln);border-radius:10px">
+      <div class="mu" id="snapTxt"></div>
+      <div class="g2"><button class="chip" id="snapRestore" type="button">Restore it</button><button class="chip" id="snapShare" type="button">Share as file</button></div>
+    </div>
+    <div id="corruptBox" hidden style="margin-top:8px;padding:8px;border:1px dashed var(--rose);border-radius:10px">
+      <div class="mu" id="corruptTxt"></div>
+      <button class="chip" id="corruptShare" type="button">Share the unreadable data</button>
+    </div>
     <div class="g2">
       <button class="primary" id="exp" type="button" data-i18n="shareBk">Share backup</button>
       <button class="primary jade" id="csv" type="button">Export CSV</button>
