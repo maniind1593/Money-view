@@ -7,6 +7,9 @@ Pocket Money is a personal expense tracker for Android. This page says what the 
 - The app goes online for two things only: the live SAR/INR rate (open.er-api.com, with a jsDelivr fallback) and the update check (api.github.com). Nothing you enter is sent anywhere.
 - Backups and CSV files are made only when you tap **Share backup** or **Export CSV**. You choose where they go. Temporary copies are deleted from the app cache.
 - Android's cloud backup is switched off for this app (`allowBackup=false`).
+- Before every update and before every restore, the app keeps an untouched **safety copy** of your data (Settings, Backup and Export). You can go back to it, and forward again.
+- Backup files start with a small header (app, format, version, counts). A restore is refused when the counts do not match, so a cut-off or edited file cannot replace good data.
+- If saved data ever cannot be read, it is never overwritten. An untouched copy is kept and can be shared for repair.
 
 ## Permissions
 | Permission | Why |
