@@ -392,7 +392,7 @@ $('lkFp').onclick=bioUnlock;
 $('lkForgot').onclick=()=>{
   if(!confirm(LT('Reset the app lock? This erases ALL data in the app (entries, plans, settings). You can restore from a backup file afterwards.','ஆப் லாக்கை மீட்டமைக்கவா? இது ஆப்பில் உள்ள அனைத்து தரவையும் அழிக்கும். பிறகு காப்பு கோப்பிலிருந்து மீட்டெடுக்கலாம்.')))return;
   try{localStorage.removeItem('mm');localStorage.removeItem(LK);localStorage.removeItem(LKF)}catch(_){}
-  location.reload();
+  handoffReload({wipe:true});
 };
 $('lockBtn').onclick=()=>{
   if(!lockCfg()){showLock('new');return}
@@ -426,7 +426,36 @@ async function applyScreenProtection(){ // blocks screenshots and hides the app 
   try{if(S.scr!==false)await P.enable();else await P.disable()}catch(_){}
 }
 $('scrOn').onchange=()=>{S.scr=!!$('scrOn').checked;save();applyScreenProtection();toast(S.scr?LT('Screen protection on','திரை பாதுகாப்பு இயக்கப்பட்டது'):LT('Screen protection off','திரை பாதுகாப்பு நிறுத்தப்பட்டது'))};
+const readStore=k=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&typeof o==='object'&&typeof o.raw==='string'?o:null}catch(_){return null}};
+function snapSummary(o){try{const d=JSON.parse(o.raw),n=k=>Array.isArray(d[k])?d[k].length:0;return n('e')+' '+LT('entries','பதிவுகள்')+(n('goals')?', '+n('goals')+' '+LT('goals','இலக்குகள்'):'')+(n('rm')?', '+n('rm')+' '+LT('remittances','பரிமாற்றங்கள்'):'')}catch(_){return ''}}
+function renderSnap(){
+  const sn=readStore('mm_snap'),cr=readStore('mm_corrupt');
+  $('snapBox').hidden=!sn;
+  if(sn){
+    const why=sn.why==='restore'?LT('before the last restore','கடைசி மீட்பிற்கு முன்'):sn.why==='swap'?LT('before you went back','திரும்பும் முன்'):LT('before the update','update-க்கு முன்')+(sn.ver&&sn.ver!=='older'?' (v'+String(sn.ver).slice(0,12)+')':'');
+    $('snapTxt').textContent=LT('Safety copy of your data ','உங்கள் தரவின் safety copy ')+why+': '+fmtD(ds(new Date(sn.at)))+' · '+snapSummary(sn);
+  }
+  $('corruptBox').hidden=!cr;
+  if(cr)$('corruptTxt').textContent=LT('Your saved data could not be read on ','சேமித்த தரவை படிக்க முடியவில்லை: ')+fmtD(ds(new Date(cr.at)))+LT('. An untouched copy is kept.','. மாற்றப்படாத நகல் வைக்கப்பட்டுள்ளது.');
+}
+const shareRaw=async(name,raw)=>{
+  try{if(await shareTextFile(name,raw,LT('Save or send the file','கோப்பை சேமிக்கவும் அல்லது அனுப்பவும்')))return}catch(e){if(isCancel(e))return}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(raw).then(()=>alert(LT('Copied to the clipboard.','Clipboard-க்கு நகலெடுக்கப்பட்டது.')));
+};
+$('snapRestore').onclick=()=>{
+  const sn=readStore('mm_snap');if(!sn)return;
+  if(!confirm(LT('Go back to the safety copy? Your current data is kept as a safety copy, so you can come back.','Safety copy-க்குத் திரும்பவா? இப்போதுள்ள தரவு safety copy ஆக வைக்கப்படும், மீண்டும் திரும்பலாம்.')+'\n\n'+snapSummary(sn)))return;
+  try{
+    const o=JSON.parse(sn.raw);o.av=APP_VER;
+    const swap={at:Date.now(),ver:APP_VER,why:'swap',raw:localStorage.getItem('mm')||JSON.stringify(S)};
+    localStorage.setItem('mm_snap',JSON.stringify(swap));
+    localStorage.setItem('mm',JSON.stringify(o));handoffReload({s:o,snap:swap});
+  }catch(_){alert(LT('The safety copy could not be restored.','Safety copy-ஐ மீட்டெடுக்க முடியவில்லை.'))}
+};
+$('snapShare').onclick=()=>{const sn=readStore('mm_snap');if(sn)shareRaw('PocketMoney-safety-copy-'+ds(new Date())+'.json',sn.raw)};
+$('corruptShare').onclick=()=>{const cr=readStore('mm_corrupt');if(cr)shareRaw('PocketMoney-unreadable-data-'+ds(new Date())+'.txt',cr.raw)};
 function renderSettings(){
+  renderSnap();
   $('scrRow').hidden=!capPlugin('PrivacyScreen');$('scrOn').checked=S.scr!==false;
   $('bkLast').textContent=LT('Last backup','கடைசி காப்பு')+': '+(S.lastBk?fmtD(S.lastBk)+(S.lastBk===ds(new Date())?' ('+LT('today','இன்று')+')':''):LT('never','இல்லை'));
   $('ntOn').checked=!!S.nt.on;$('ntTime').value=pad(S.nt.h)+':'+pad(S.nt.m);$('rem').checked=!!S.r18;$('lang').value=S.lang;
@@ -448,4 +477,5 @@ document.addEventListener('visibilitychange',()=>{
 });
 lkLoadFails();
 if(lockCfg()){showLock('unlock');setTimeout(bioUnlock,350)}
+if(window.__mmCorrupt){try{alert(LT('Your saved data could not be read. An untouched copy was kept. Open Settings > Backup and Export to share it.','சேமித்த தரவை படிக்க முடியவில்லை. மாற்றப்படாத நகல் வைக்கப்பட்டுள்ளது. Settings > Backup & Export-ல் பகிரலாம்.'))}catch(_){}}
 window.__mmB=true;
