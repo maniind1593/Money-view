@@ -1,5 +1,4 @@
 {
   "version": "1.10.2",
-  "prerelease": true,
   "notes": "Test build of the data-safety update: a safety copy of your data is kept before every update and restore, backups carry a check header, and unreadable data is never overwritten."
 }
