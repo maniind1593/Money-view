@@ -32,10 +32,29 @@ const I18N={
 const KW={tea:/tea|chai|coffee|டீ|தேநீர்|காபி/i,fuel:/petrol|fuel|diesel|பெட்ரோல்|டீசல்/i,move:/\bbus\b|auto|taxi|metro|train|travel|ticket|பஸ்|ஆட்டோ|டிக்கெட்/i,shop:/grocer|vegetable|milk|மளிகை|காய்கறி|பால்|அரிசி/i,bill:/bill|recharge|rent|electric|water|wifi|பில்|ரீசார்ஜ்|வாடகை/i,care:/medic|doctor|hospital|pharmacy|மருந்து|மருத்துவ/i,buy:/dress|shirt|shoe|shopping|துணி|ஆடை/i,sal:/salary|bonus|income|சம்பளம்|வரவு/i,food:/food|meal|lunch|dinner|breakfast|biryani|tiffin|hotel|சாப்பாடு|உணவு|பிரியாணி|டிபன்|ஹோட்டல்/i};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-let S={};
+// A restore, "go back to the safety copy" or a wipe hands its data to the next page through window.name,
+// because the browser storage can still return the older value for a moment after a reload.
+let handoff=null;
+try{if(typeof window.name==='string'&&window.name.indexOf('mmApply:')===0)handoff=JSON.parse(window.name.slice(8))}catch(_){}
+try{window.name=''}catch(_){}
+let S={},rawStored=null,prevVer=null;
 try{
-  const raw=JSON.parse(localStorage.getItem('mm')||'{}');
-  if(raw&&typeof raw==='object'&&!Array.isArray(raw))S=raw;
+  if(handoff&&handoff.wipe){['mm','mm_lock','mm_lock_f'].forEach(k=>localStorage.removeItem(k));document.documentElement.classList.remove('locked')}
+  rawStored=(handoff&&handoff.s&&typeof handoff.s==='object')?JSON.stringify(handoff.s):localStorage.getItem('mm');
+  if(handoff&&handoff.s&&rawStored){
+    try{localStorage.setItem('mm',rawStored);if(handoff.snap)localStorage.setItem('mm_snap',JSON.stringify(handoff.snap))}catch(_){}
+  }
+  if(rawStored){
+    try{
+      const raw=JSON.parse(rawStored);
+      if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new Error('shape');
+      S=raw;prevVer=typeof S.av==='string'?S.av.slice(0,20):'older';
+    }catch(_){
+      // the saved data cannot be read: keep an untouched copy before anything can overwrite it
+      try{localStorage.setItem('mm_corrupt',JSON.stringify({at:Date.now(),raw:rawStored}))}catch(__){}
+      window.__mmCorrupt=true;S={};rawStored=null;
+    }
+  }
 }catch(_){}
 S.e=Array.isArray(S.e)?S.e.filter(x=>x&&typeof x==='object'&&Number.isFinite(+x.a)&&+x.a>=0&&typeof x.d==='string'):[];
 S.fx=(Number.isFinite(+S.fx)&&+S.fx>0&&+S.fx<10000)?+S.fx:24.69;
@@ -64,7 +83,30 @@ S.goals=(Array.isArray(S.goals)?S.goals:[]).filter(g=>g&&typeof g==='object').sl
 {const seen=new Set();S.goals.forEach(g=>{while(seen.has(g.id))g.id++;seen.add(g.id)})}
 S.lastBk=/^\d{4}-\d{2}-\d{2}$/.test(String(S.lastBk||''))?S.lastBk:'';
 
-const save=()=>{try{localStorage.setItem('mm',JSON.stringify(S))}catch(_){}};
+// A write followed by an immediate reload can race: the new page may still read the older value.
+// Waiting a moment lets the write land first, so a restore can never quietly revert.
+let reloading=false;
+function reloadSoon(){
+  if(reloading)return;reloading=true;
+  try{toast(LT('Saving... the app will restart','சேமிக்கிறது... app மீண்டும் தொடங்கும்'))}catch(_){}
+  setTimeout(()=>location.reload(),600);
+}
+function handoffReload(p){try{window.name='mmApply:'+JSON.stringify(p)}catch(_){}reloadSoon()}
+let saveWarned=false;
+const save=()=>{
+  try{localStorage.setItem('mm',JSON.stringify(S))}
+  catch(_){
+    if(saveWarned)return;saveWarned=true;
+    try{alert(typeof LT==='function'?LT('Could not save your data. The phone storage may be full. Share a backup now so nothing is lost.','தரவை சேமிக்க முடியவில்லை. போன் சேமிப்பிடம் நிரம்பியிருக்கலாம். இழப்பு ஏற்படாமல் இருக்க இப்போதே backup பகிரவும்.'):'Could not save your data. Share a backup now.')}catch(__){}
+  }
+};
+// Data safety net: the first time a new version opens, keep an untouched copy of the data it found
+(function(){
+  try{
+    if(rawStored&&prevVer!==APP_VER)localStorage.setItem('mm_snap',JSON.stringify({at:Date.now(),ver:prevVer,why:'update',raw:rawStored}));
+  }catch(_){}
+  if(S.av!==APP_VER){S.av=APP_VER;save()}
+})();
 const pad=n=>String(n).padStart(2,'0');
 const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const inr=n=>'₹'+Math.round(Number.isFinite(+n)?+n:0).toLocaleString('en-IN');
@@ -466,8 +508,11 @@ async function shareTextFile(name,text,title){
   await SH.share({title:name,files:[w.uri],dialogTitle:title});
   return true;
 }
+function backupPayload(){
+  return Object.assign({},S,{_meta:{app:'Pocket Money',fmt:1,ver:APP_VER,at:new Date().toISOString(),n:{e:S.e.length,rec:S.rec.length,rm:S.rm.length,goals:S.goals.length}}});
+}
 $('exp').onclick=async()=>{
-  const j=JSON.stringify(S);
+  const j=JSON.stringify(backupPayload());
   try{
     if(await shareTextFile('PocketMoney-backup-'+ds(new Date())+'.json',j,'Save or send your backup')){markBackup();return;}
   }catch(e){
@@ -500,12 +545,23 @@ $('csv').onclick=async()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 function restoreFromText(txt){
+  let o;
   try{
-    const o=JSON.parse(String(txt||'').replace(/^\uFEFF/,''));
-    if(!o||typeof o!=='object'||!Array.isArray(o.e)||!o.p||typeof o.p!=='object')throw new Error('invalid');
-    if(!confirm('Restore this backup? It replaces everything now in the app ('+o.e.length+' entries in the backup, '+S.e.length+' entries now).'))return;
-    S=o;save();location.reload();
-  }catch(_){alert('That backup is not valid.')}
+    o=JSON.parse(String(txt||'').replace(/^\uFEFF/,''));
+    if(!o||typeof o!=='object'||Array.isArray(o)||!Array.isArray(o.e)||!o.p||typeof o.p!=='object')throw new Error('invalid');
+  }catch(_){alert('That backup is not valid.');return}
+  const m=o._meta&&typeof o._meta==='object'?o._meta:null,len=k=>Array.isArray(o[k])?o[k].length:0;
+  if(m&&m.n&&typeof m.n==='object'){ // the counts written at backup time must match what is inside, otherwise the file is incomplete or was edited
+    const cnt={e:len('e'),rec:len('rec'),rm:len('rm'),goals:len('goals')};
+    if(Object.keys(m.n).some(k=>k in cnt&&+m.n[k]!==cnt[k])){alert(LT('This backup looks incomplete or was changed, so it was not restored.','இந்த backup முழுமையாக இல்லை அல்லது மாற்றப்பட்டுள்ளது, அதனால் மீட்டெடுக்கவில்லை.'));return}
+  }
+  if(m&&+m.fmt>1&&!confirm(LT('This backup was made by a newer version of the app. Some things may be missing. Continue?','இந்த backup புதிய version-ல் உருவாக்கப்பட்டது. சில விஷயங்கள் விடுபடலாம். தொடரவா?')))return;
+  const info=LT('Backup','Backup')+': '+len('e')+' entries, '+len('goals')+' goals, '+len('rec')+' bills, '+len('rm')+' remittances'+(m&&m.ver?' (v'+String(m.ver).slice(0,12)+')':''),
+        now=LT('Now','இப்போது')+': '+S.e.length+' entries, '+S.goals.length+' goals, '+S.rec.length+' bills, '+S.rm.length+' remittances';
+  if(!confirm(LT('Restore this backup? It replaces everything now in the app. A safety copy of the current data is kept.','இந்த backup-ஐ மீட்டெடுக்கவா? இப்போதுள்ளது எல்லாம் மாற்றப்படும். தற்போதைய தரவின் safety copy வைக்கப்படும்.')+'\n\n'+info+'\n'+now))return;
+  const snap={at:Date.now(),ver:APP_VER,why:'restore',raw:localStorage.getItem('mm')||JSON.stringify(S)};
+  try{localStorage.setItem('mm_snap',JSON.stringify(snap))}catch(_){}
+  delete o._meta;o.av=APP_VER;S=o;save();handoffReload({s:o,snap});
 }
 $('imp').onclick=()=>restoreFromText($('impt').value);
 $('impf').onclick=()=>{lockGraceUntil=Date.now()+120000;$('impfile').click()};
